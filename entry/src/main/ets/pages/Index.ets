@@ -21,10 +21,11 @@ struct Index {
     Column() {
       Image(this.currentTabIndex == index ? selectedIcon : icon).width(19)
       Text(text).fontSize(11)
+        .fontColor(this.currentTabIndex == index ? '#FF6B6B' : '#999999')//选中时字体颜色
     }
   }
 
-  build() {
+    build() {
     Navigation(this.navPathStack) {
       Tabs() {
         TabContent() {
