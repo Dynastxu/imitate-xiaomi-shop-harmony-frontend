@@ -53,6 +53,55 @@ export function getSpecificationImage(param: GetSpecificationImageParam) {
   })
 }
 
+export interface AddToCartRequest {
+  username: string
+  goodsId: number
+  specifications: GoodsSpecification[]
+  quantity: number
+}
+
+export function addToShoppingCart(goodsId: number, specification: GoodsSpecification[], quantity: number) {
+  const username: string = AppStorage.get('username') ?? ''
+  const token: string= AppStorage.get('login_token') ?? ''
+  if (username === '' || token === '') {
+    hilog.error(DOMAIN.NETWORK, 'ShoppingCart', '添加购物车失败：用户未登录')
+    return
+  }
+
+  const url = `${HOST}/shoppingCart`
+  const httpRequest = http.createHttp()
+
+  const requestBody: AddToCartRequest = {
+    username: username,
+    goodsId: goodsId,
+    specifications: specification,
+    quantity: quantity
+  }
+
+  hilog.info(DOMAIN.NETWORK, 'ShoppingCart', `添加购物车，商品ID: ${goodsId}, 数量: ${quantity}`)
+
+  httpRequest.request(url, {
+    method: http.RequestMethod.POST,
+    header: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token
+    },
+    extraData: JSON.stringify(requestBody)
+  }, (err: BusinessError, res: http.HttpResponse) => {
+    httpRequest.destroy()
+
+    if (err) {
+      hilog.error(DOMAIN.NETWORK, 'ShoppingCart', `添加购物车失败: ${err.message}`)
+    } else {
+      if (res.responseCode === 200) {
+        hilog.info(DOMAIN.NETWORK, 'ShoppingCart', '添加购物车成功')
+      } else {
+        hilog.error(DOMAIN.NETWORK, 'ShoppingCart', `添加购物车失败，状态码: ${res.responseCode}`)
+      }
+    }
+  })
+}
+
 function matchSpecificationImage(specImages: GoodsSpecificationImage[],
   specifications: GoodsSpecification[]): GoodsImage | null {
   for (const specImage of specImages) {

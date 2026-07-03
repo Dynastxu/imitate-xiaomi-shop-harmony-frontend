@@ -1,7 +1,7 @@
 import { NavDestinationInner } from '../component/NavDestinationInner'
 import { HOST } from '../config'
 import { GoodsImage, GoodsSpecification, ShoppingCart } from '../data/entity'
-import { getShoppingCart, getSpecificationImage } from '../network/shopping_cart'
+import { addToShoppingCart, getShoppingCart, getSpecificationImage } from '../network/shopping_cart'
 import { showToast } from '../utils/ui'
 import { LoginPageParam } from './LoginPage'
 
@@ -59,8 +59,8 @@ export struct ShoppingCartContent {
         }
 
 
+        // 价格
         Row() {
-          // 价格
           Text('￥')
             .fontSize(12)
             .fontColor($r('app.color.theme'))
@@ -75,10 +75,25 @@ export struct ShoppingCartContent {
         .position({ left: 0, bottom: 0})
 
         // 数量
-        Text(`x${item.quantity}`)
-          .fontSize(12)
-          .fontColor($r('app.color.font_unimportant'))
-          .position({ right: 0, bottom: 0 })
+        Row() {
+          Button('-')
+            .onClick(() => {
+              this.shoppingCart[index].quantity --
+              this.shoppingCart.splice(index, 1, this.shoppingCart[index]) // 强制更新
+              addToShoppingCart(item.goods.id, item.specifications, -1)
+            })
+            .enabled(item.quantity > 1)
+          Text(`x${item.quantity}`)
+            .fontSize(12)
+            .fontColor($r('app.color.font_unimportant'))
+          Button('+')
+            .onClick(() => {
+              this.shoppingCart[index].quantity ++
+              this.shoppingCart.splice(index, 1, this.shoppingCart[index]) // 强制更新
+              addToShoppingCart(item.goods.id, item.specifications, 1)
+            })
+        }
+        .position({ right: 0, bottom: 0 })
       }
       .layoutWeight(1)
       .padding({ left: 10 })

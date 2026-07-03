@@ -11,6 +11,7 @@ export interface NetworkFailResult {
 
 export interface GetDataFromParam<T> extends SOFParam<(value: T) => void, (value: NetworkFailResult) => void> {
   url: string
+  method?: http.RequestMethod
 }
 
 function httpRequestCallBack<T>(httpRequest: http.HttpRequest, param: GetDataFromParam<T>): AsyncCallback<http.HttpResponse, void> {
@@ -69,7 +70,7 @@ export function getDataFromWithAuth<T>(param: GetDataFromParam<T>) {
   httpRequest.request(
     param.url,
     {
-      method: http.RequestMethod.GET,
+      method: param.method ? param.method : http.RequestMethod.GET,
       header: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + AppStorage.get('login_token')
