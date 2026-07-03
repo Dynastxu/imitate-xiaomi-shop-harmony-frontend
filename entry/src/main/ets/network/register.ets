@@ -1,9 +1,9 @@
 import { HOST } from "../config"
 import { RegisterRequest, RegisterResponse } from "./dto"
 import { http } from "@kit.NetworkKit"
-import { SOFPara} from "../utils/interface"
+import { SOFParam} from "../utils/interface"
 
-export interface RegisterPara extends SOFPara {
+export interface RegisterPara extends SOFParam {
   username: string
   password: string
 }

@@ -2,6 +2,10 @@ import { login } from '../network/login'
 import { isBlank } from '../utils/function'
 import { showToast } from '../utils/ui'
 
+export interface LoginPageParam {
+  onLoginSuccessPop?: () => void
+}
+
 @Component
 struct LoginPage {
   @State agreement: boolean = false
@@ -10,6 +14,7 @@ struct LoginPage {
   @State isLogging: boolean = false
 
   @Consume navPathStack: NavPathStack
+  private pageParam: LoginPageParam = {}
 
   build() {
     NavDestination() {
@@ -63,20 +68,7 @@ struct LoginPage {
             .backgroundColor($r('app.color.theme'))
             .fontWeight(FontWeight.Medium)
             .onClick(() => {
-              this.isLogging = true
-              login({
-                username: this.username,
-                password: this.psw,
-                onSuccess: (msg: string) => {
-                  showToast(msg, this.getUIContext())
-                  this.isLogging = false
-                  this.navPathStack.pop()
-                },
-                onFail: (msg: string) => {
-                  showToast(msg, this.getUIContext())
-                  this.isLogging = false
-                }
-              })
+              this.onLoginBtnPressed()
             })
             .enabled(this.agreement && !isBlank(this.username) && !isBlank(this.psw) && !this.isLogging)
           Blank().height(20)
@@ -97,6 +89,31 @@ struct LoginPage {
     }
     .hideToolBar(true)
     .padding({top: $r('app.integer.safe_area_top')})
+    .onReady((context: NavDestinationContext) => {
+      if (context.pathInfo.param) {
+        this.pageParam = context.pathInfo.param as LoginPageParam
+      }
+    })
+  }
+
+  private onLoginBtnPressed() {
+    this.isLogging = true
+    login({
+      username: this.username,
+      password: this.psw,
+      onSuccess: (msg: string) => {
+        showToast(msg, this.getUIContext())
+        this.isLogging = false
+        this.navPathStack.pop()
+        if (this.pageParam.onLoginSuccessPop) {
+          this.pageParam.onLoginSuccessPop()
+        }
+      },
+      onFail: (msg: string) => {
+        showToast(msg, this.getUIContext())
+        this.isLogging = false
+      }
+    })
   }
 }
 

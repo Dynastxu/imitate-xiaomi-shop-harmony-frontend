@@ -7,6 +7,7 @@ export struct NavDestinationInner {
   @BuilderParam innerContent: () => void = this.slot
   @BuilderParam maskLayer: () => void = this.defaultMaskLayer
   @State topSafeArea: Length = $r('app.integer.safe_area_top')
+  @State innerBackgroundColor: ResourceColor = Color.Transparent
   @Prop enableInnerContentTopSafeArea: boolean = true
   @Prop enableTopBarSafeArea: boolean = true
   @State private topBarHeight: Length = 0
@@ -56,6 +57,8 @@ export struct NavDestinationInner {
           this.innerContent()
         }
         .width('100%')
+        .height('100%')
+        .backgroundColor(this.innerBackgroundColor)
 
         // 顶部栏
         Column() {

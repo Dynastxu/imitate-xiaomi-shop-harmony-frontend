@@ -2,6 +2,7 @@ import { setWindowSystemBarColor } from '../utils/ui';
 import { CategoryContent } from './CategoryContent';
 import { HomeContent } from './HomeContent';
 import { ProfileContent } from './ProfileContent';
+import { ShoppingCartContent } from './ShoppingCartContent';
 
 @Entry
 @Component
@@ -57,7 +58,7 @@ struct Index {
         ))
 
         TabContent() {
-          Text("购物车内容")
+          ShoppingCartContent()
         }
         .tabBar(this.buildTabBar(
           $r("app.media.shopping_cart"),

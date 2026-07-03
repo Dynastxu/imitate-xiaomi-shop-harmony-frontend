@@ -1,16 +1,16 @@
 import { HOST } from "../config"
 import { http } from "@kit.NetworkKit"
 import { GetNicknameResponse, LoginRequest, LoginResponse } from "./dto"
-import { SOFPara} from "../utils/interface"
+import { SOFParam} from "../utils/interface"
 import { hilog } from "@kit.PerformanceAnalysisKit"
 import { DOMAIN } from "../common/constants/LogConstants"
 
-export interface LoginPara extends SOFPara {
+export interface LoginPara extends SOFParam {
   username: string
   password: string
 }
 
-export interface GetNicknamePara extends SOFPara<(nickname: string) => void> {
+export interface GetNicknamePara extends SOFParam<(nickname: string) => void> {
   username: string,
   token: string
 }

@@ -1,6 +1,4 @@
-import { http } from "@kit.NetworkKit"
-import { hilog } from "@kit.PerformanceAnalysisKit"
-import { DOMAIN } from "../common/constants/LogConstants"
+import { getDataFrom } from "../network/utils"
 
 export abstract class BaseDataSource<T> implements IDataSource {
   protected data: T[] = []
@@ -20,7 +18,7 @@ export abstract class BaseDataSource<T> implements IDataSource {
     return this.data[index]
   }
 
-  getFullData(): T[] {
+  public getFullData(): T[] {
     return this.data
   }
 
@@ -42,26 +40,26 @@ export abstract class BaseDataSource<T> implements IDataSource {
     this.getDataFrom(url, onReloadOver)
   }
 
-  protected getDataFrom(url: string, onReloadOver?: () => void) {
-    hilog.info(DOMAIN.DATASOURCE, this.logTag, `从 ${url} 获取数据`)
-
-    const httpRequest: http.HttpRequest = http.createHttp()
-
+  protected getDataFrom(url: string, onLoadOver?: () => void) {
     this.isLoadingData = true
-    httpRequest.request(url, (err: BusinessError, res: http.HttpResponse) => {
-      if (err == null) {
-        this.data = JSON.parse(res.result as string) as T[]
-        hilog.info(DOMAIN.DATASOURCE, this.logTag, `获取数据成功 (${this.data.length})\n${res.result as string}`)
-      } else {
-        hilog.error(DOMAIN.DATASOURCE, this.logTag, `获取数据失败：${err.message}`)
+    getDataFrom<T[]>({
+      url: url,
+      onSuccess: (data) => {
+        this.data = data
+        this.onLoadOver(onLoadOver)
+      },
+      onFail: () => {
+        this.onLoadOver(onLoadOver)
       }
-      httpRequest.destroy()
-      this.notifyDataRefresh()
-      if (onReloadOver) {
-        onReloadOver()
-      }
-      this.isLoadingData = false
     })
+  }
+
+  protected onLoadOver(onLoadOver?: () => void) {
+    this.isLoadingData = false
+    if (onLoadOver) {
+      onLoadOver()
+    }
+    this.notifyDataRefresh()
   }
 
   protected notifyDataRefresh() {

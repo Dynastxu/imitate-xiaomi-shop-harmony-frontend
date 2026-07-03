@@ -49,3 +49,9 @@ export interface GoodsSpecificationImage {
   specifications: GoodsSpecification[]
   image: GoodsImage
 }
+
+export interface ShoppingCart {
+  goods: Goods
+  specifications: GoodsSpecification[]
+  quantity: number
+}
