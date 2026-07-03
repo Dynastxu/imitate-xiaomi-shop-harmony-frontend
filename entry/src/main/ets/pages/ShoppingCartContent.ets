@@ -1,12 +1,9 @@
 import { NavDestinationInner } from '../component/NavDestinationInner'
 import { HOST } from '../config'
-import { GoodsImage, GoodsSpecification, GoodsSpecificationImage, ShoppingCart } from '../data/entity'
-import { getShoppingCart } from '../network/shopping_cart'
+import { GoodsImage, GoodsSpecification, ShoppingCart } from '../data/entity'
+import { getShoppingCart, getSpecificationImage } from '../network/shopping_cart'
 import { showToast } from '../utils/ui'
 import { LoginPageParam } from './LoginPage'
-import { http } from '@kit.NetworkKit'
-import { hilog } from '@kit.PerformanceAnalysisKit'
-import { DOMAIN } from '../common/constants/LogConstants'
 
 @Component
 export struct ShoppingCartContent {
@@ -86,7 +83,6 @@ export struct ShoppingCartContent {
       .layoutWeight(1)
       .padding({ left: 10 })
       .alignItems(HorizontalAlign.Start)
-      .borderWidth(1)
       .constraintSize({ minHeight: 100 })
     }
     .width('100%')
@@ -133,38 +129,15 @@ export struct ShoppingCartContent {
       return
     }
 
-    http.createHttp().request(`${HOST}/goods/image/specification?goodsId=${item.goods.id}`, {
-      method: http.RequestMethod.GET,
-      expectDataType: http.HttpDataType.OBJECT
-    }).then((data) => {
-      const specImages: GoodsSpecificationImage[] = data.result as GoodsSpecificationImage[]
-      hilog.info(DOMAIN.PAGE, 'ShoppingCart', `获取规格图片成功，数量: ${specImages?.length || 0}`)
-
-      if (specImages && specImages.length > 0) {
-        const matchedImage = this.matchSpecificationImage(specImages, item.specifications)
-        if (matchedImage) {
-          this.itemSpecImages[index] = matchedImage
+    getSpecificationImage({
+      goodsId: item.goods.id,
+      specifications: item.specifications,
+      onSuccess: (image: GoodsImage | null) => {
+        if (image) {
+          this.itemSpecImages[index] = image
         }
       }
-    }).catch((err: Error) => {
-      hilog.error(DOMAIN.PAGE, 'ShoppingCart', `获取规格图片失败: ${err.message}`)
     })
-  }
-
-  private matchSpecificationImage(specImages: GoodsSpecificationImage[],
-    specifications: GoodsSpecification[]): GoodsImage | null {
-    for (const specImage of specImages) {
-      const isMatch = specifications.every(selectedSpec => {
-        return specImage.specifications.some(spec =>
-        spec.name === selectedSpec.name && spec.value === selectedSpec.value
-        )
-      })
-
-      if (isMatch) {
-        return specImage.image
-      }
-    }
-    return null
   }
 
   private getItemImage(item: ShoppingCart, index: number): string | null {
