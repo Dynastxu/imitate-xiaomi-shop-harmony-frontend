@@ -4,16 +4,24 @@ import { GoodsImage, GoodsSpecification, ShoppingCart } from '../data/entity'
 import { addToShoppingCart, getShoppingCart, getSpecificationImage } from '../network/shopping_cart'
 import { showToast } from '../utils/ui'
 import { LoginPageParam } from './LoginPage'
+import { hilog } from '@kit.PerformanceAnalysisKit'
+import { DOMAIN } from '../common/constants/LogConstants'
 
 @Component
 export struct ShoppingCartContent {
   @Consume navPathStack: NavPathStack
+  @Consume @Watch('onRefreshTriggerChange') shoppingCartRefreshTrigger: number
   @StorageProp('login_token') token: string = ''
   @StorageProp('username') username: string = ''
   @State shoppingCart: ShoppingCart[] = []
   @State itemSpecImages: (GoodsImage | null)[] = []
 
   aboutToAppear(): void {
+    this.getShoppingCart()
+  }
+
+  onRefreshTriggerChange(): void {
+    hilog.debug(DOMAIN.PAGE, 'ShoppingCartContent', '触发页面更新')
     this.getShoppingCart()
   }
 

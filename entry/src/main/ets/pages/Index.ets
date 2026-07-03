@@ -10,6 +10,7 @@ struct Index {
   @State currentTabIndex: number = 0
 
   @Provide navPathStack: NavPathStack = new NavPathStack()
+  @Provide shoppingCartRefreshTrigger: number = 0
 
   @Builder
   buildTabBar(
@@ -85,6 +86,9 @@ struct Index {
       .animationDuration(0)
       .onChange((index: number) => {
         this.currentTabIndex = index;
+        if (index === 3) {
+          this.shoppingCartRefreshTrigger++;
+        }
       })
     }
     .hideToolBar(true)
