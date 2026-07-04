@@ -16,11 +16,11 @@ export class CategoryDataSource extends BaseDataSource<Category> {
   protected logTag: string = 'CategoryDataSource'
 
   constructor(id: number) {
-    super(id < 0 ? null : `${HOST}/category/listChild?id=${id.toString()}`)
+    super(id < 0 ? null : `http://${HOST}/category/listChild?id=${id.toString()}`)
   }
 
   reloadWithId(id: number, onLoadOver?: () => void) {
-    this.reloadDataFrom(`${HOST}/category/listChild?id=${id.toString()}`, onLoadOver)
+    this.reloadDataFrom(`http://${HOST}/category/listChild?id=${id.toString()}`, onLoadOver)
   }
 }
 
@@ -28,12 +28,12 @@ export class CategoryGoodsDataSource extends BaseDataSource<Goods> {
   protected logTag: string = 'CategoryGoodsDataSource'
 
   constructor(categoryId: number) {
-    super(categoryId < 0 ? null : `${HOST}/goods/getCategoryGoods?categoryId=${categoryId}`, () => {
+    super(categoryId < 0 ? null : `http://${HOST}/goods/getCategoryGoods?categoryId=${categoryId}`, () => {
       hilog.debug(DOMAIN.DATASOURCE, this.logTag, this.data[0]?.mainImage?.imagePath)
     })
   }
 
   reloadWithId(categoryId: number, onLoadOver?: () => void) {
-    this.reloadDataFrom(`${HOST}/goods/getCategoryGoods?id=${categoryId.toString()}`, onLoadOver)
+    this.reloadDataFrom(`http://${HOST}/goods/getCategoryGoods?id=${categoryId.toString()}`, onLoadOver)
   }
 }

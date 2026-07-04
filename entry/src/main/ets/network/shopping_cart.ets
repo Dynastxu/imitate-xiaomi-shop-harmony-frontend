@@ -12,7 +12,7 @@ export function getShoppingCart(param: SOFParam<(value: ShoppingCart[]) => void,
   const username: string = AppStorage.get('username') ?? ''
   if (token != '' && username != '') {
     getDataFromWithAuth<ShoppingCart[]>({
-      url: `${HOST}/shoppingCart?username=${username}`,
+      url: `http://${HOST}/shoppingCart?username=${username}`,
       onSuccess: param.onSuccess,
       onFail: param.onFail
     })
@@ -29,7 +29,7 @@ export interface GetSpecificationImageParam {
 export function getSpecificationImage(param: GetSpecificationImageParam) {
   hilog.info(DOMAIN.NETWORK, 'ShoppingCart', `获取规格图片，商品ID: ${param.goodsId}`)
   
-  http.createHttp().request(`${HOST}/goods/image/specification?goodsId=${param.goodsId}`, {
+  http.createHttp().request(`http://${HOST}/goods/image/specification?goodsId=${param.goodsId}`, {
     method: http.RequestMethod.GET,
     expectDataType: http.HttpDataType.OBJECT
   }).then((data) => {

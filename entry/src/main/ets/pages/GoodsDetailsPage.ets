@@ -18,16 +18,37 @@ struct GoodDetailsPage {
 
   @Builder
   buildImages() {
-    Swiper() {
-      ForEach(this.goods?.images, (image: GoodsImage) => {
-        Image(`http://${HOST}${image.imagePath}`)
-          .width('100%')
-          .objectFit(ImageFit.Auto)
-      })
+    if (this.goods != null && this.goods.images != null && this.goods.images.length > 0) {
+      Swiper() {
+        ForEach(this.goods.images, (image: GoodsImage) => {
+          Image(`http://${HOST}${image.imagePath}`)
+            .width('100%')
+            .height(300)
+            .objectFit(ImageFit.Auto)
+        })
+      }
+      .width('100%')
+      .autoPlay(false)
+      .indicator(true)
+      .loop(false)
+    } else if (this.goods != null && this.goods.mainImage != null && this.goods.mainImage.imagePath != null) {
+      Image(`http://${HOST}${this.goods.mainImage.imagePath}`)
+        .width('100%')
+        .height(300)
+        .objectFit(ImageFit.Auto)
+    } else {
+      Column() {
+        Text("暂无图片")
+          .fontSize(14)
+          .fontColor($r("app.color.font_sub"))
+      }
+      .width('100%')
+      .height(300)
+      .justifyContent(FlexAlign.Center)
+      .backgroundColor('#f0f0f0')
     }
-    .width('100%')
-    .loop(false)
   }
+
 
   @Builder
   buildBaseInfo() {
@@ -332,7 +353,7 @@ struct GoodDetailsPage {
         const goodsId = context.pathInfo.param as number
         // 获取商品数据
         getDataFrom<Goods>({
-          url: `${HOST}/goods?id=${goodsId}`,
+          url: `http://${HOST}/goods?id=${goodsId}`,
           onSuccess: (g: Goods) => {
             if (g == null) {
               hilog.error(DOMAIN.PAGE, 'GoodsDetails', '获取的商品信息为空')
@@ -356,7 +377,7 @@ struct GoodDetailsPage {
               hilog.info(DOMAIN.PAGE, 'GoodsDetails', `初始化选中规格: ${JSON.stringify(this.selectedSpecifications)}`)
               // 获取商品规格图片数据
               getDataFrom<GoodsSpecificationImage[]>({
-                url: `${HOST}/goods/image/specification?goodsId=${g.id}`,
+                url: `http://${HOST}/goods/image/specification?goodsId=${g.id}`,
                 onSuccess: (v) => {
                   hilog.info(DOMAIN.PAGE, 'GoodsDetails', `获取规格图片成功，数量: ${v?.length || 0}`)
                   if (v && v.length > 0) {
