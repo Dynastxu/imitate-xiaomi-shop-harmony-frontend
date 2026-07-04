@@ -1,6 +1,6 @@
 # CDG3S Harmony
 
-基于 HarmonyOS 开发的电商购物应用。
+模仿**小米商城**手机端页面，基于 HarmonyOS 开发的电商购物应用。
 
 ## 预览
 
