@@ -9,11 +9,17 @@ export interface NetworkFailResult {
   msg?: string
 }
 
+/**
+ * @deprecated 已弃用
+ */
 export interface GetDataFromParam<T> extends SOFParam<(value: T) => void, (value: NetworkFailResult) => void> {
   url: string
   method?: http.RequestMethod
 }
 
+/**
+ * @deprecated 已弃用
+ */
 function httpRequestCallBack<T>(httpRequest: http.HttpRequest, param: GetDataFromParam<T>): AsyncCallback<http.HttpResponse, void> {
   return (err: BusinessError, res: http.HttpResponse) => {
     httpRequest.destroy()
@@ -48,6 +54,7 @@ function httpRequestCallBack<T>(httpRequest: http.HttpRequest, param: GetDataFro
  * 从指定 url 获取数据
  * @description 通过 `onSuccess` 回调获取数据
  * @param param 方法参数
+ * @deprecated 使用 {@link HttpUtils#sendHttpRequest} 替代
  */
 export function getDataFrom<T>(param: GetDataFromParam<T>) {
   hilog.info(DOMAIN.NETWORK, "Network", `从 ${param.url} 获取数据`)
@@ -61,6 +68,7 @@ export function getDataFrom<T>(param: GetDataFromParam<T>) {
  * 从指定 url 获取数据（身份验证）
  * @description 通过 `onSuccess` 回调获取数据
  * @param param 方法参数
+ * @deprecated 使用 {@link HttpUtils#sendHttpRequest} 替代
  */
 export function getDataFromWithAuth<T>(param: GetDataFromParam<T>) {
   hilog.info(DOMAIN.NETWORK, 'Network', `从 ${param.url} 获取数据`)
@@ -79,3 +87,4 @@ export function getDataFromWithAuth<T>(param: GetDataFromParam<T>) {
     requestCallBack
   )
 }
+

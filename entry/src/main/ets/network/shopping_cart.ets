@@ -5,6 +5,7 @@ import { getDataFromWithAuth, NetworkFailResult } from "./utils"
 import { http } from '@kit.NetworkKit'
 import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
+import { HttpUtils } from '../utils/HttpUtils'
 
 export function getShoppingCart(param: SOFParam<(value: ShoppingCart[]) => void, (failResult: NetworkFailResult) => void>) {
   const token: string = AppStorage.get('login_token') ?? ''
@@ -99,6 +100,23 @@ export function addToShoppingCart(goodsId: number, specification: GoodsSpecifica
         hilog.error(DOMAIN.NETWORK, 'ShoppingCart', `添加购物车失败，状态码: ${res.responseCode}`)
       }
     }
+  })
+}
+
+export function deleteShoppingCart(id: number, onFail = () => {}, onEnd = () => {}) {
+  HttpUtils.sendHttpRequest({
+    url: `${HOST}/shoppingCart/delete?id=${id}`,
+    needAuth: true,
+    onResponse: (res) => {
+      if (res.responseCode == http.ResponseCode.OK) {
+      } else {
+        onFail()
+      }
+    },
+    onError: () => {
+      onFail()
+    },
+    onEnd
   })
 }
 

@@ -5,6 +5,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
 import { LengthUnit } from '@kit.ArkUI'
 import { NavDestinationInner } from '../component/NavDestinationInner'
+import { addToShoppingCart } from '../network/shopping_cart'
 
 @Component
 struct GoodDetailsPage {
@@ -75,7 +76,7 @@ struct GoodDetailsPage {
   }
 
   @LocalBuilder
-  imageButton(image: string | Resource, name: string | Resource) {
+  imageButton(image: string | Resource, name: string | Resource, onClick?: () => void) {
     Column() {
       Image(image)
         .objectFit(ImageFit.Contain)
@@ -88,6 +89,7 @@ struct GoodDetailsPage {
     }
     .alignItems(HorizontalAlign.Center)
     .width(30)
+    .onClick(onClick)
   }
 
   @Builder
@@ -103,7 +105,11 @@ struct GoodDetailsPage {
       )
       this.imageButton(
         $r('app.media.shopping_cart'),
-        '购物车'
+        '购物车',
+        () => {
+          AppStorage.set('currentTabIndex', 3)
+          this.navPathStack.pop()
+        }
       )
       Button('加入购物车')
         .backgroundColor($r('app.color.theme'))
@@ -226,10 +232,7 @@ struct GoodDetailsPage {
           .width('100%')
           .margin({ top: 20 })
           .onClick(() => {
-            // TODO: 加入购物车逻辑
-            this.getUIContext().animateTo({ duration: 300, curve: Curve.EaseOut }, () => {
-              this.showAddToCartPanel = false
-            })
+            this.onAddToShoppingCartBtnPress()
           })
       }
       .padding({ left: 10, right: 10 })
@@ -331,7 +334,10 @@ struct GoodDetailsPage {
         getDataFrom<Goods>({
           url: `${HOST}/goods?id=${goodsId}`,
           onSuccess: (g: Goods) => {
-            if (g == null) return
+            if (g == null) {
+              hilog.error(DOMAIN.PAGE, 'GoodsDetails', '获取的商品信息为空')
+              return
+            }
             this.goods = g
             if (g.specifications && g.specifications.length > 0) {
               // 为每个规格种类选择第一个值作为默认选中
@@ -368,6 +374,18 @@ struct GoodDetailsPage {
         })
       }
     })
+  }
+
+  private onAddToShoppingCartBtnPress() {
+    this.getUIContext().animateTo({ duration: 300, curve: Curve.EaseOut }, () => {
+      this.showAddToCartPanel = false
+    })
+    if (this.goods) {
+      addToShoppingCart(this.goods!.id, this.selectedSpecifications, 1)
+    } else {
+      hilog.error(DOMAIN.PAGE, 'GoodsDetails', '商品为空')
+      return
+    }
   }
 
   private selectSpecifications(name: string, value: string) {

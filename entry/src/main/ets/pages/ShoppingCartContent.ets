@@ -1,20 +1,83 @@
 import { NavDestinationInner } from '../component/NavDestinationInner'
 import { HOST } from '../config'
 import { GoodsImage, GoodsSpecification, ShoppingCart } from '../data/entity'
-import { addToShoppingCart, getShoppingCart, getSpecificationImage } from '../network/shopping_cart'
+import { addToShoppingCart, getShoppingCart, getSpecificationImage, deleteShoppingCart } from '../network/shopping_cart'
 import { showToast } from '../utils/ui'
 import { LoginPageParam } from './LoginPage'
+import { hilog } from '@kit.PerformanceAnalysisKit'
+import { DOMAIN } from '../common/constants/LogConstants'
 
 @Component
 export struct ShoppingCartContent {
   @Consume navPathStack: NavPathStack
+  @Consume @Watch('onRefreshTriggerChange') shoppingCartRefreshTrigger: number
   @StorageProp('login_token') token: string = ''
   @StorageProp('username') username: string = ''
-  @State shoppingCart: ShoppingCart[] = []
+  @State @Watch('onShoppingCartChange') shoppingCart: ShoppingCart[] = []
+  @State shoppingCartQuantities: number[] = []
   @State itemSpecImages: (GoodsImage | null)[] = []
+  @State isEditMode: boolean = false
+  @State totalPrice: number = 0
+  @State @Watch('onSelectionChange') selection: ShoppingCart[] = []
+  @State editModeSelection: ShoppingCart[] = []
+  @State isWaitingForLogin: boolean = false
+  @State @Watch('checkInDeleting') inDeleting: number = 0
 
   aboutToAppear(): void {
     this.getShoppingCart()
+  }
+
+  checkInDeleting() {
+    if (this.inDeleting == 0) {
+        this.getShoppingCart()
+    }
+  }
+
+  onShoppingCartChange() {
+    this.updateShoppingCartQuantities()
+  }
+
+  onRefreshTriggerChange(): void {
+    hilog.debug(DOMAIN.PAGE, 'ShoppingCartContent', '触发页面更新')
+    this.getShoppingCart()
+  }
+
+  onSelectionChange() {
+    hilog.debug(DOMAIN.PAGE, 'ShoppingCartContent', `选中数量：${this.selection.length}`)
+    this.updateTotalPrice()
+  }
+
+  updateTotalPrice() {
+    let t = 0
+    this.selection.forEach(v => {
+      const price = v.goods.discountedPrice ? v.goods.discountedPrice : v.goods.price ?? 0
+      t += price * v.quantity
+    })
+    this.totalPrice = t
+  }
+
+  isAllSelected(): boolean {
+    return this.shoppingCart.length > 0 && this.selection.length === this.shoppingCart.length
+  }
+
+  toggleSelectAll(): void {
+    if (this.isAllSelected()) {
+      this.selection = []
+    } else {
+      this.selection = [...this.shoppingCart]
+    }
+  }
+
+  isEditModeAllSelected(): boolean {
+    return this.shoppingCart.length > 0 && this.editModeSelection.length === this.shoppingCart.length
+  }
+
+  toggleEditModeSelectAll(): void {
+    if (this.isEditModeAllSelected()) {
+      this.editModeSelection = []
+    } else {
+      this.editModeSelection = [...this.shoppingCart]
+    }
   }
 
   @Builder
@@ -31,6 +94,34 @@ export struct ShoppingCartContent {
   @Builder
   buildCartItem(item: ShoppingCart, index: number) {
     Row() {
+      if (this.isEditMode) {
+        Checkbox()
+          .select(this.editModeSelection.some(sc => sc.id == item.id))
+          .onClick(() => {
+            let isSelected = this.editModeSelection.some(sc => sc.id == item.id)
+            if (!isSelected) {
+              if (!this.editModeSelection.some(sc => sc.id == item.id)) {
+                this.editModeSelection.push(item)
+              }
+            } else {
+              this.editModeSelection = this.editModeSelection.filter(sc => sc.id != item.id)
+            }
+          })
+      }
+      else {
+        Checkbox()
+          .select(this.selection.some(sc => sc.id == item.id))
+          .onClick(() => {
+            let isSelected = this.selection.some(sc => sc.id == item.id)
+            if (!isSelected) {
+              if (!this.selection.some(sc => sc.id == item.id)) {
+                this.selection.push(item)
+              }
+            } else {
+              this.selection = this.selection.filter(sc => sc.id != item.id)
+            }
+          })
+      }
       // 商品图片（优先显示规格图片）
       Image(this.getItemImage(item, index))
         .height(100)
@@ -76,24 +167,39 @@ export struct ShoppingCartContent {
 
         // 数量
         Row() {
-          Button('-')
+          Text('-')
             .onClick(() => {
+              if (item.quantity <= 1) {
+                return
+              }
+              // TODO 失败处理
               this.shoppingCart[index].quantity --
-              this.shoppingCart.splice(index, 1, this.shoppingCart[index]) // 强制更新
+              this.updateTotalPrice()
+              this.updateShoppingCartQuantities()
               addToShoppingCart(item.goods.id, item.specifications, -1)
+              this.updateTotalPrice()
             })
-            .enabled(item.quantity > 1)
-          Text(`x${item.quantity}`)
+            .margin({left: 5, right: 5})
+          Text(`${this.shoppingCartQuantities[index]}`)
             .fontSize(12)
             .fontColor($r('app.color.font_unimportant'))
-          Button('+')
+            .borderWidth(2)
+            .borderColor($r('app.color.background_dim'))
+            .padding({left: 5, right: 5})
+          Text('+')
             .onClick(() => {
               this.shoppingCart[index].quantity ++
-              this.shoppingCart.splice(index, 1, this.shoppingCart[index]) // 强制更新
+              this.updateTotalPrice()
+              this.updateShoppingCartQuantities()
               addToShoppingCart(item.goods.id, item.specifications, 1)
+              this.updateTotalPrice()
             })
+            .margin({left: 5, right: 5})
         }
         .position({ right: 0, bottom: 0 })
+        .borderRadius(10)
+        .borderWidth(2)
+        .borderColor($r('app.color.background_dim'))
       }
       .layoutWeight(1)
       .padding({ left: 10 })
@@ -105,6 +211,73 @@ export struct ShoppingCartContent {
     .backgroundColor($r('app.color.background'))
     .borderRadius(10)
     .margin({ bottom: 10 })
+    .onClick(() => {
+      this.navPathStack.pushPathByName('GoodsDetails', item.goods.id)
+    })
+  }
+
+  @Builder
+  topContent() {
+    Row() {
+      Text('购物车')
+        .fontWeight(FontWeight.Bold)
+      Text(this.isEditMode ? '完成' : '编辑')
+        .position({ bottom: 0, right: 0 })
+        .fontSize(14)
+        .onClick(() => {
+          this.isEditMode = !this.isEditMode
+        })
+    }
+    .width('100%')
+    .padding(10)
+    .justifyContent(FlexAlign.Center)
+  }
+
+  @Builder
+  bottomContent() {
+    Row() {
+      Row() {
+        if (this.isEditMode) {
+          Checkbox()
+            .select(this.isEditModeAllSelected())
+            .onClick(() => {
+              this.toggleEditModeSelectAll()
+            })
+        } else {
+          Checkbox()
+            .select(this.isAllSelected())
+            .onClick(() => {
+              this.toggleSelectAll()
+            })
+        }
+        Text('全选')
+          .fontWeight(FontWeight.Bold)
+      }
+
+      if (this.isEditMode) {
+        Row() {
+          Button(`删除${this.getTotalSelectedQuantity()}`)
+            .backgroundColor($r('app.color.background'))
+            .borderWidth(1)
+            .borderColor($r('app.color.background_dim'))
+            .fontColor($r('app.color.font_sub'))
+            .onClick(() => {
+              this.onDelBtnClick()
+            })
+        }
+      } else {
+        Row() {
+          Text('合计：')
+          Text('￥' + this.totalPrice.toFixed(2))
+            .fontColor($r('app.color.theme'))
+        }
+      }
+    }
+    .width('100%')
+    .padding(10)
+    .justifyContent(FlexAlign.SpaceBetween)
+    .alignItems(VerticalAlign.Center)
+    .backgroundColor($r('app.color.background'))
   }
 
   build() {
@@ -112,7 +285,13 @@ export struct ShoppingCartContent {
       innerContent: () => {
         this.mainContent()
       },
-      innerBackgroundColor: $r('app.color.background_dim')
+      innerBackgroundColor: $r('app.color.background_dim'),
+      topBar: () => {
+        this.topContent()
+      },
+      bottomBar: () => {
+        this.bottomContent()
+      }
     })
   }
 
@@ -131,9 +310,13 @@ export struct ShoppingCartContent {
           let pageParam: LoginPageParam = {
             onLoginSuccessPop: () => {
               this.getShoppingCart()
+              this.isWaitingForLogin = false
             }
           }
-          this.navPathStack.pushPathByName('Login', pageParam)
+          if (!this.isWaitingForLogin) {
+            this.navPathStack.pushPathByName('Login', pageParam)
+          }
+          this.isWaitingForLogin = true
         }
       }
     })
@@ -170,6 +353,33 @@ export struct ShoppingCartContent {
       return ''
     }
     return specifications.map(s => s.value).join(' ')
+  }
+
+  private getTotalSelectedQuantity(): number {
+    let t = 0
+    this.editModeSelection.forEach(sc => {
+      t += sc.quantity
+    })
+    return t
+  }
+
+  private onDelBtnClick() {
+    this.inDeleting = this.editModeSelection.length
+    this.editModeSelection.forEach(sc => {
+      deleteShoppingCart(sc.id, () => {
+        // showToast('删除失败', this.getUIContext())
+      }, () => {
+        this.inDeleting --
+      })
+    })
+  }
+
+  private updateShoppingCartQuantities() {
+    let t: number[] = []
+    this.shoppingCart.forEach(sc => {
+      t.push(sc.quantity)
+    })
+    this.shoppingCartQuantities = t
   }
 }
 
