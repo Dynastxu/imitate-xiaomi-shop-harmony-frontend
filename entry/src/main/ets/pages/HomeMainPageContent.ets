@@ -586,10 +586,17 @@ export struct HomeMainPageContent {
               .backgroundColor("#f8f8f8")
               .width("100%")
               .padding(10)
+
             }
           }
           .backgroundColor($r("app.color.background"))
           .borderRadius(10)
+          .onClick(() => {
+            hilog.info(DOMAIN.PAGE, "HomeMain", `点击精选商品: id=${item.id}, name=${item.name}`)
+            if (item.id != null && item.id >= 0) {
+              this.navPathStack.pushPathByName("GoodsDetails", item.id)
+            }
+          })
         },
         (item: GoodsInfo) => item.uid
       )

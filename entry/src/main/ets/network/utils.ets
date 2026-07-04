@@ -17,28 +17,34 @@ export interface GetDataFromParam<T> extends SOFParam<(value: T) => void, (value
 function httpRequestCallBack<T>(httpRequest: http.HttpRequest, param: GetDataFromParam<T>): AsyncCallback<http.HttpResponse, void> {
   return (err: BusinessError, res: http.HttpResponse) => {
     httpRequest.destroy()
-    if (err == null) {
-      if (res.responseCode == http.ResponseCode.OK) {
-        let data = JSON.parse(res.result as string) as T
-        hilog.info(DOMAIN.NETWORK, "Network", `获取数据成功：${param.url}`)
+    if (res.responseCode == http.ResponseCode.OK) {
+      let responseStr = res.result as string
+      if (responseStr == null || responseStr === '' || responseStr === 'null') {
+        hilog.info(DOMAIN.NETWORK, "Network", `获取数据成功（空响应）：${param.url}`)
         if (param.onSuccess) {
-          param.onSuccess(data)
+          param.onSuccess(null as T)
         }
       } else {
+        try {
+          let data = JSON.parse(responseStr) as T
+          hilog.info(DOMAIN.NETWORK, "Network", `获取数据成功：${param.url}`)
+          if (param.onSuccess) {
+            param.onSuccess(data)
+          }
+        } catch (e) {
+          hilog.error(DOMAIN.NETWORK, "Network", `JSON 解析失败: ${String(e)}`)
+          if (param.onFail) {
+            param.onFail({ code: -200, msg: "JSON parse error" })
+          }
+        }
+      }
+    } else { {
         hilog.error(DOMAIN.NETWORK, "Network", `获取数据失败（${res.responseCode}）：${param.url}`)
         if (param.onFail) {
           param.onFail({
             code: res.responseCode
           })
         }
-      }
-    } else {
-      hilog.error(DOMAIN.NETWORK, "Network", `获取数据失败：${param.url}\n${err.message}`)
-      if (param.onFail) {
-        param.onFail({
-          code: err.code,
-          msg: err.message
-        })
       }
     }
   }
