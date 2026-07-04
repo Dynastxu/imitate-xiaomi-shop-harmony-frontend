@@ -13,7 +13,8 @@ export struct ShoppingCartContent {
   @Consume @Watch('onRefreshTriggerChange') shoppingCartRefreshTrigger: number
   @StorageProp('login_token') token: string = ''
   @StorageProp('username') username: string = ''
-  @State shoppingCart: ShoppingCart[] = []
+  @State @Watch('onShoppingCartChange') shoppingCart: ShoppingCart[] = []
+  @State shoppingCartQuantities: number[] = []
   @State itemSpecImages: (GoodsImage | null)[] = []
   @State isEditMode: boolean = false
   @State totalPrice: number = 0
@@ -30,6 +31,10 @@ export struct ShoppingCartContent {
     if (this.inDeleting == 0) {
         this.getShoppingCart()
     }
+  }
+
+  onShoppingCartChange() {
+    this.updateShoppingCartQuantities()
   }
 
   onRefreshTriggerChange(): void {
@@ -102,7 +107,8 @@ export struct ShoppingCartContent {
               this.editModeSelection = this.editModeSelection.filter(sc => sc.id != item.id)
             }
           })
-      } else {
+      }
+      else {
         Checkbox()
           .select(this.selection.some(sc => sc.id == item.id))
           .onClick(() => {
@@ -161,26 +167,39 @@ export struct ShoppingCartContent {
 
         // 数量
         Row() {
-          Button('-')
+          Text('-')
             .onClick(() => {
+              if (item.quantity <= 1) {
+                return
+              }
+              // TODO 失败处理
               this.shoppingCart[index].quantity --
-              this.shoppingCart.splice(index, 1, this.shoppingCart[index]) // 强制更新
+              this.updateTotalPrice()
+              this.updateShoppingCartQuantities()
               addToShoppingCart(item.goods.id, item.specifications, -1)
               this.updateTotalPrice()
             })
-            .enabled(item.quantity > 1)
-          Text(`x${item.quantity}`)
+            .margin({left: 5, right: 5})
+          Text(`${this.shoppingCartQuantities[index]}`)
             .fontSize(12)
             .fontColor($r('app.color.font_unimportant'))
-          Button('+')
+            .borderWidth(2)
+            .borderColor($r('app.color.background_dim'))
+            .padding({left: 5, right: 5})
+          Text('+')
             .onClick(() => {
               this.shoppingCart[index].quantity ++
-              this.shoppingCart.splice(index, 1, this.shoppingCart[index]) // 强制更新
+              this.updateTotalPrice()
+              this.updateShoppingCartQuantities()
               addToShoppingCart(item.goods.id, item.specifications, 1)
               this.updateTotalPrice()
             })
+            .margin({left: 5, right: 5})
         }
         .position({ right: 0, bottom: 0 })
+        .borderRadius(10)
+        .borderWidth(2)
+        .borderColor($r('app.color.background_dim'))
       }
       .layoutWeight(1)
       .padding({ left: 10 })
@@ -350,6 +369,14 @@ export struct ShoppingCartContent {
         this.inDeleting --
       })
     })
+  }
+
+  private updateShoppingCartQuantities() {
+    let t: number[] = []
+    this.shoppingCart.forEach(sc => {
+      t.push(sc.quantity)
+    })
+    this.shoppingCartQuantities = t
   }
 }
 
