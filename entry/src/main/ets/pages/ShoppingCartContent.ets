@@ -1,7 +1,7 @@
 import { NavDestinationInner } from '../component/NavDestinationInner'
 import { HOST } from '../config'
 import { GoodsImage, GoodsSpecification, ShoppingCart } from '../data/entity'
-import { addToShoppingCart, getShoppingCart, getSpecificationImage } from '../network/shopping_cart'
+import { addToShoppingCart, getShoppingCart, getSpecificationImage, deleteShoppingCart } from '../network/shopping_cart'
 import { showToast } from '../utils/ui'
 import { LoginPageParam } from './LoginPage'
 import { hilog } from '@kit.PerformanceAnalysisKit'
@@ -20,9 +20,16 @@ export struct ShoppingCartContent {
   @State @Watch('onSelectionChange') selection: ShoppingCart[] = []
   @State editModeSelection: ShoppingCart[] = []
   @State isWaitingForLogin: boolean = false
+  @State @Watch('checkInDeleting') inDeleting: number = 0
 
   aboutToAppear(): void {
     this.getShoppingCart()
+  }
+
+  checkInDeleting() {
+    if (this.inDeleting == 0) {
+        this.getShoppingCart()
+    }
   }
 
   onRefreshTriggerChange(): void {
@@ -226,7 +233,16 @@ export struct ShoppingCartContent {
       }
 
       if (this.isEditMode) {
-
+        Row() {
+          Button(`删除${this.getTotalSelectedQuantity()}`)
+            .backgroundColor($r('app.color.background'))
+            .borderWidth(1)
+            .borderColor($r('app.color.background_dim'))
+            .fontColor($r('app.color.font_sub'))
+            .onClick(() => {
+              this.onDelBtnClick()
+            })
+        }
       } else {
         Row() {
           Text('合计：')
@@ -239,6 +255,7 @@ export struct ShoppingCartContent {
     .padding(10)
     .justifyContent(FlexAlign.SpaceBetween)
     .alignItems(VerticalAlign.Center)
+    .backgroundColor($r('app.color.background'))
   }
 
   build() {
@@ -314,6 +331,25 @@ export struct ShoppingCartContent {
       return ''
     }
     return specifications.map(s => s.value).join(' ')
+  }
+
+  private getTotalSelectedQuantity(): number {
+    let t = 0
+    this.editModeSelection.forEach(sc => {
+      t += sc.quantity
+    })
+    return t
+  }
+
+  private onDelBtnClick() {
+    this.inDeleting = this.editModeSelection.length
+    this.editModeSelection.forEach(sc => {
+      deleteShoppingCart(sc.id, () => {
+        // showToast('删除失败', this.getUIContext())
+      }, () => {
+        this.inDeleting --
+      })
+    })
   }
 }
 
