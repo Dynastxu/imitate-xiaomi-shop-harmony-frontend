@@ -51,6 +51,7 @@ export interface GoodsSpecificationImage {
 }
 
 export interface ShoppingCart {
+  id: number
   goods: Goods
   specifications: GoodsSpecification[]
   quantity: number

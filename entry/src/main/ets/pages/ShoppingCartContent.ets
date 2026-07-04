@@ -15,6 +15,11 @@ export struct ShoppingCartContent {
   @StorageProp('username') username: string = ''
   @State shoppingCart: ShoppingCart[] = []
   @State itemSpecImages: (GoodsImage | null)[] = []
+  @State isEditMode: boolean = false
+  @State totalPrice: number = 0
+  @State @Watch('onSelectionChange') selection: ShoppingCart[] = []
+  @State editModeSelection: ShoppingCart[] = []
+  @State isWaitingForLogin: boolean = false
 
   aboutToAppear(): void {
     this.getShoppingCart()
@@ -23,6 +28,44 @@ export struct ShoppingCartContent {
   onRefreshTriggerChange(): void {
     hilog.debug(DOMAIN.PAGE, 'ShoppingCartContent', '触发页面更新')
     this.getShoppingCart()
+  }
+
+  onSelectionChange() {
+    hilog.debug(DOMAIN.PAGE, 'ShoppingCartContent', `选中数量：${this.selection.length}`)
+    this.updateTotalPrice()
+  }
+
+  updateTotalPrice() {
+    let t = 0
+    this.selection.forEach(v => {
+      const price = v.goods.discountedPrice ? v.goods.discountedPrice : v.goods.price ?? 0
+      t += price * v.quantity
+    })
+    this.totalPrice = t
+  }
+
+  isAllSelected(): boolean {
+    return this.shoppingCart.length > 0 && this.selection.length === this.shoppingCart.length
+  }
+
+  toggleSelectAll(): void {
+    if (this.isAllSelected()) {
+      this.selection = []
+    } else {
+      this.selection = [...this.shoppingCart]
+    }
+  }
+
+  isEditModeAllSelected(): boolean {
+    return this.shoppingCart.length > 0 && this.editModeSelection.length === this.shoppingCart.length
+  }
+
+  toggleEditModeSelectAll(): void {
+    if (this.isEditModeAllSelected()) {
+      this.editModeSelection = []
+    } else {
+      this.editModeSelection = [...this.shoppingCart]
+    }
   }
 
   @Builder
@@ -39,6 +82,33 @@ export struct ShoppingCartContent {
   @Builder
   buildCartItem(item: ShoppingCart, index: number) {
     Row() {
+      if (this.isEditMode) {
+        Checkbox()
+          .select(this.editModeSelection.some(sc => sc.id == item.id))
+          .onClick(() => {
+            let isSelected = this.editModeSelection.some(sc => sc.id == item.id)
+            if (!isSelected) {
+              if (!this.editModeSelection.some(sc => sc.id == item.id)) {
+                this.editModeSelection.push(item)
+              }
+            } else {
+              this.editModeSelection = this.editModeSelection.filter(sc => sc.id != item.id)
+            }
+          })
+      } else {
+        Checkbox()
+          .select(this.selection.some(sc => sc.id == item.id))
+          .onClick(() => {
+            let isSelected = this.selection.some(sc => sc.id == item.id)
+            if (!isSelected) {
+              if (!this.selection.some(sc => sc.id == item.id)) {
+                this.selection.push(item)
+              }
+            } else {
+              this.selection = this.selection.filter(sc => sc.id != item.id)
+            }
+          })
+      }
       // 商品图片（优先显示规格图片）
       Image(this.getItemImage(item, index))
         .height(100)
@@ -89,6 +159,7 @@ export struct ShoppingCartContent {
               this.shoppingCart[index].quantity --
               this.shoppingCart.splice(index, 1, this.shoppingCart[index]) // 强制更新
               addToShoppingCart(item.goods.id, item.specifications, -1)
+              this.updateTotalPrice()
             })
             .enabled(item.quantity > 1)
           Text(`x${item.quantity}`)
@@ -99,6 +170,7 @@ export struct ShoppingCartContent {
               this.shoppingCart[index].quantity ++
               this.shoppingCart.splice(index, 1, this.shoppingCart[index]) // 强制更新
               addToShoppingCart(item.goods.id, item.specifications, 1)
+              this.updateTotalPrice()
             })
         }
         .position({ right: 0, bottom: 0 })
@@ -115,12 +187,72 @@ export struct ShoppingCartContent {
     .margin({ bottom: 10 })
   }
 
+  @Builder
+  topContent() {
+    Row() {
+      Text('购物车')
+        .fontWeight(FontWeight.Bold)
+      Text(this.isEditMode ? '完成' : '编辑')
+        .position({ bottom: 0, right: 0 })
+        .fontSize(14)
+        .onClick(() => {
+          this.isEditMode = !this.isEditMode
+        })
+    }
+    .width('100%')
+    .padding(10)
+    .justifyContent(FlexAlign.Center)
+  }
+
+  @Builder
+  bottomContent() {
+    Row() {
+      Row() {
+        if (this.isEditMode) {
+          Checkbox()
+            .select(this.isEditModeAllSelected())
+            .onClick(() => {
+              this.toggleEditModeSelectAll()
+            })
+        } else {
+          Checkbox()
+            .select(this.isAllSelected())
+            .onClick(() => {
+              this.toggleSelectAll()
+            })
+        }
+        Text('全选')
+          .fontWeight(FontWeight.Bold)
+      }
+
+      if (this.isEditMode) {
+
+      } else {
+        Row() {
+          Text('合计：')
+          Text('￥' + this.totalPrice.toFixed(2))
+            .fontColor($r('app.color.theme'))
+        }
+      }
+    }
+    .width('100%')
+    .padding(10)
+    .justifyContent(FlexAlign.SpaceBetween)
+    .alignItems(VerticalAlign.Center)
+  }
+
   build() {
     NavDestinationInner({
       innerContent: () => {
         this.mainContent()
       },
-      innerBackgroundColor: $r('app.color.background_dim')
+      innerBackgroundColor: $r('app.color.background_dim'),
+      topBar: () => {
+        this.topContent()
+      },
+      bottomBar: () => {
+        this.bottomContent()
+      }
     })
   }
 
@@ -139,9 +271,13 @@ export struct ShoppingCartContent {
           let pageParam: LoginPageParam = {
             onLoginSuccessPop: () => {
               this.getShoppingCart()
+              this.isWaitingForLogin = false
             }
           }
-          this.navPathStack.pushPathByName('Login', pageParam)
+          if (!this.isWaitingForLogin) {
+            this.navPathStack.pushPathByName('Login', pageParam)
+          }
+          this.isWaitingForLogin = true
         }
       }
     })
