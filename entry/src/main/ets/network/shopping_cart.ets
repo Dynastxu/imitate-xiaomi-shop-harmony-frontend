@@ -1,11 +1,13 @@
-import { HOST } from "../config"
-import { GoodsImage, GoodsSpecification, GoodsSpecificationImage, ShoppingCart } from "../data/entity"
-import { SOFParam } from "../utils/interface"
-import { getDataFromWithAuth, NetworkFailResult } from "./utils"
+import { HOST } from '../config'
+import { GoodsImage, GoodsSpecification, GoodsSpecificationImage, Order, OrderItem, ShoppingCart } from '../data/entity'
+import { SOFParam } from '../utils/interface'
+import { getDataFromWithAuth, NetworkFailResult } from './utils'
 import { http } from '@kit.NetworkKit'
 import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
 import { HttpUtils } from '../utils/HttpUtils'
+import json from '@ohos.util.json'
+import { AddOrderRequest } from './dto'
 
 export function getShoppingCart(param: SOFParam<(value: ShoppingCart[]) => void, (failResult: NetworkFailResult) => void>) {
   const token: string = AppStorage.get('login_token') ?? ''
@@ -117,6 +119,37 @@ export function deleteShoppingCart(id: number, onFail = () => {}, onEnd = () => 
       onFail()
     },
     onEnd
+  })
+}
+
+export function submitOrder(address: string, recipient: string, phone: string, orderItems: OrderItem[],
+  onSuccess: (order: Order) => void = () => {
+  }) {
+
+  let username: string = AppStorage.get('username') ?? ''
+  if (username == '') {
+    return
+  }
+  let requestBody: AddOrderRequest = {
+    username,
+    address,
+    recipient,
+    phone,
+    orderItems
+  }
+  HttpUtils.sendHttpRequest({
+    url: `${HOST}/order`,
+    method: http.RequestMethod.POST,
+    needAuth: true,
+    data: json.stringify(requestBody),
+    onResponse: (res) => {
+      if (res.responseCode = http.ResponseCode.OK) {
+        let result: Order = res.result as Order
+        if (result) {
+          onSuccess(result)
+        }
+      }
+    }
   })
 }
 

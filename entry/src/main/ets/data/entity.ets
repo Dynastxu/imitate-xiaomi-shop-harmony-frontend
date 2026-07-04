@@ -56,3 +56,13 @@ export interface ShoppingCart {
   specifications: GoodsSpecification[]
   quantity: number
 }
+
+export interface OrderItem {
+  goods: Goods
+  specifications: GoodsSpecification[]
+  quantity: number
+}
+
+export interface Order {
+  id: number
+}
