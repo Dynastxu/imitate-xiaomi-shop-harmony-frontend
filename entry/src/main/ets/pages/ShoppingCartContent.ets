@@ -211,6 +211,9 @@ export struct ShoppingCartContent {
     .backgroundColor($r('app.color.background'))
     .borderRadius(10)
     .margin({ bottom: 10 })
+    .onClick(() => {
+      this.navPathStack.pushPathByName('GoodsDetails', item.goods.id)
+    })
   }
 
   @Builder

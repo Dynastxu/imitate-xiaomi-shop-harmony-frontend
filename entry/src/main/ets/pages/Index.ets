@@ -7,10 +7,14 @@ import { ShoppingCartContent } from './ShoppingCartContent';
 @Entry
 @Component
 struct Index {
-  @State currentTabIndex: number = 0
+  @StorageLink('currentTabIndex') currentTabIndex: number = 0
 
   @Provide navPathStack: NavPathStack = new NavPathStack()
   @Provide shoppingCartRefreshTrigger: number = 0
+
+  aboutToAppear() {
+    AppStorage.setOrCreate('currentTabIndex', 0)
+  }
 
   @Builder
   buildTabBar(
@@ -27,7 +31,7 @@ struct Index {
 
   build() {
     Navigation(this.navPathStack) {
-      Tabs() {
+      Tabs({ index: this.currentTabIndex }) {
         TabContent() {
           HomeContent()
         }
@@ -86,6 +90,7 @@ struct Index {
       .animationDuration(0)
       .onChange((index: number) => {
         this.currentTabIndex = index;
+        AppStorage.set('currentTabIndex', index);
         if (index === 3) {
           this.shoppingCartRefreshTrigger++;
         }

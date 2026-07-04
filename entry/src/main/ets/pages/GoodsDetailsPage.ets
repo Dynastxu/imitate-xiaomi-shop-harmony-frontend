@@ -76,7 +76,7 @@ struct GoodDetailsPage {
   }
 
   @LocalBuilder
-  imageButton(image: string | Resource, name: string | Resource) {
+  imageButton(image: string | Resource, name: string | Resource, onClick?: () => void) {
     Column() {
       Image(image)
         .objectFit(ImageFit.Contain)
@@ -89,6 +89,7 @@ struct GoodDetailsPage {
     }
     .alignItems(HorizontalAlign.Center)
     .width(30)
+    .onClick(onClick)
   }
 
   @Builder
@@ -104,7 +105,11 @@ struct GoodDetailsPage {
       )
       this.imageButton(
         $r('app.media.shopping_cart'),
-        '购物车'
+        '购物车',
+        () => {
+          AppStorage.set('currentTabIndex', 3)
+          this.navPathStack.pop()
+        }
       )
       Button('加入购物车')
         .backgroundColor($r('app.color.theme'))
