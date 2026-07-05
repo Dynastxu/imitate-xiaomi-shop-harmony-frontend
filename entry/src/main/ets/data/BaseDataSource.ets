@@ -1,12 +1,16 @@
-import { getDataFrom } from "../network/utils"
+import { HttpUtils } from "../utils/HttpUtils"
+import { http } from "@kit.NetworkKit"
+import json from "@ohos.util.json"
 
 export abstract class BaseDataSource<T> implements IDataSource {
   protected data: T[] = []
   protected listeners: DataChangeListener[] = []
   protected isLoadingData: boolean = false
-  protected abstract logTag: string
+  protected readonly abstract logTag: string
+  protected readonly needAuth: boolean
 
-  constructor(url: string | null, onLoadOver?: () => void) {
+  constructor(url: string | null, needAuth = false, onLoadOver?: () => void) {
+    this.needAuth = needAuth
     if (url != null) this.getDataFrom(url, onLoadOver)
   }
 
@@ -42,14 +46,16 @@ export abstract class BaseDataSource<T> implements IDataSource {
 
   protected getDataFrom(url: string, onLoadOver?: () => void) {
     this.isLoadingData = true
-    getDataFrom<T[]>({
-      url: url,
-      onSuccess: (data) => {
-        this.data = data
+    HttpUtils.sendHttpRequest({
+      url,
+      needAuth: this.needAuth,
+      onEnd: () => {
         this.onLoadOver(onLoadOver)
       },
-      onFail: () => {
-        this.onLoadOver(onLoadOver)
+      onResponse: (res) => {
+        if (res.responseCode == http.ResponseCode.OK) {
+          this.data = json.parse(res.result as string) as T[]
+        }
       }
     })
   }

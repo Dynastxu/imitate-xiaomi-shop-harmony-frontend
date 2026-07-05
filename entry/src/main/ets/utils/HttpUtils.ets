@@ -45,7 +45,7 @@ export class HttpUtils {
           onError(err)
         } else {
           if (res.responseCode != http.ResponseCode.OK) {
-            hilog.error(DOMAIN.NETWORK, 'HttpUtils', `从 ${url} 获取响应失败（${res.responseCode}）`)
+            hilog.error(DOMAIN.NETWORK, 'HttpUtils', `从 ${url} 获取响应失败（${res.responseCode}）：\n${res.result.toString()}`)
           } else {
             hilog.info(DOMAIN.NETWORK, 'HttpUtils', `请求 ${url} 已完成`)
           }

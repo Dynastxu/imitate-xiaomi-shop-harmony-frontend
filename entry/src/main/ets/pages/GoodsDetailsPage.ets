@@ -5,7 +5,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
 import { LengthUnit } from '@kit.ArkUI'
 import { NavDestinationInner } from '../component/NavDestinationInner'
-import { addToShoppingCart } from '../network/shopping_cart'
+import { addToShoppingCart } from '../network/shopping'
 
 @Component
 struct GoodDetailsPage {
@@ -293,7 +293,7 @@ struct GoodDetailsPage {
     // 顶部栏
     Row() {
       // 返回按钮
-      Image($r('app.media.chevron_left'))
+      Image($r('app.media.chevron_left_w'))
         .backgroundColor('#44000000')
         .height(30)
         .borderRadius(10)

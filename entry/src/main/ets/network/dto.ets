@@ -1,7 +1,4 @@
-interface PostRequest {
-  success: boolean
-  message: string
-}
+import { OrderItem } from "../data/entity"
 
 export interface RegisterRequest {
   username: string
@@ -26,4 +23,13 @@ export interface LoginResponse {
 
 export interface GetNicknameResponse{
   nickname: string
+}
+
+export interface AddOrderRequest {
+  username: string
+  address: string
+  recipient: string
+  phone: string
+  remark: string
+  orderItems: OrderItem[]
 }

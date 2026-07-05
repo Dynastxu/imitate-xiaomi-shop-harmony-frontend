@@ -1,4 +1,5 @@
-import { isBlank } from "../utils/function"
+import { NavDestinationInner } from '../component/NavDestinationInner'
+import { isBlank } from '../utils/function'
 
 @Component
 export struct ProfileContent {
@@ -11,9 +12,26 @@ export struct ProfileContent {
     this.navPathStack.pushPathByName('Settings', null)
   }
 
-  build() {
+  @LocalBuilder
+  imageButton(image: PixelMap | ResourceStr | DrawableDescriptor, name: string | Resource, onClick?: () => void) {
+    Column() {
+      Image(image)
+        .objectFit(ImageFit.Auto)
+        .width(30)
+        .height(30)
+      Text(name)
+        .fontSize(10)
+        .maxLines(1)
+    }
+    .alignItems(HorizontalAlign.Center)
+    .width(50)
+    .onClick(onClick)
+  }
+
+  @Builder
+  mainContent() {
     Scroll() {
-      Column() {
+      Column({ space: 10 }) {
         Row() {
           Image($r('app.media.circle_user_round'))
             .width(50)
@@ -38,6 +56,18 @@ export struct ProfileContent {
           .position({ top: 0, right: 0})
         }
         .height(50)
+
+        Row() {
+          this.imageButton(
+            $r('app.media.credit_card'),
+            '全部订单',
+            () => {
+              this.navPathStack.pushPathByName('Orders', null)
+            }
+          )
+        }
+        .width('100%')
+        .padding(20)
       }
       .linearGradient({
         direction: GradientDirection.Bottom,
@@ -45,10 +75,20 @@ export struct ProfileContent {
       })
       .height('100%')
       .width('100%')
-      .padding({ left: 5, right: 5, top: $r('app.integer.safe_area_top') })
+      .padding({ left: 10, right: 10, top: $r('app.integer.safe_area_top') })
     }
     .height('100%')
     .width('100%')
+
+  }
+
+  build() {
+    NavDestinationInner({
+      innerContent: () => {
+        this.mainContent()
+      },
+      enableInnerContentTopSafeArea: false
+    })
   }
 }
 

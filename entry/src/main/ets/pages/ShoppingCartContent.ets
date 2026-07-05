@@ -1,11 +1,12 @@
 import { NavDestinationInner } from '../component/NavDestinationInner'
 import { HOST } from '../config'
-import { GoodsImage, GoodsSpecification, ShoppingCart } from '../data/entity'
-import { addToShoppingCart, getShoppingCart, getSpecificationImage, deleteShoppingCart } from '../network/shopping_cart'
+import { GoodsImage, GoodsSpecification, OrderItem, ShoppingCart } from '../data/entity'
+import { addToShoppingCart, deleteShoppingCart, getShoppingCart, getSpecificationImage } from '../network/shopping'
 import { showToast } from '../utils/ui'
 import { LoginPageParam } from './LoginPage'
 import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
+import { ShoppingCartSettlementPageParam } from './ShoppingCartSettlementPage'
 
 @Component
 export struct ShoppingCartContent {
@@ -270,6 +271,11 @@ export struct ShoppingCartContent {
           Text('合计：')
           Text('￥' + this.totalPrice.toFixed(2))
             .fontColor($r('app.color.theme'))
+          Button('提交订单')
+            .backgroundColor($r('app.color.theme'))
+            .onClick(() => {
+              this.onSubmitOrderBtnPress()
+            })
         }
       }
     }
@@ -278,6 +284,33 @@ export struct ShoppingCartContent {
     .justifyContent(FlexAlign.SpaceBetween)
     .alignItems(VerticalAlign.Center)
     .backgroundColor($r('app.color.background'))
+  }
+
+  private onSubmitOrderBtnPress() {
+    if (this.selection.length <= 0) {
+      return
+    }
+    let orderItems: OrderItem[] = []
+    this.selection.forEach(sc => {
+      orderItems.push({
+        goods: sc.goods,
+        specifications: sc.specifications,
+        quantity: sc.quantity
+      })
+    })
+
+    let pageParam: ShoppingCartSettlementPageParam = {
+      orderItems,
+      onPop: () => {
+        this.getShoppingCart()
+      },
+      onSuccess: () => {
+        this.selection.forEach(sc => {
+          deleteShoppingCart(sc.id)
+        })
+      }
+    }
+    this.navPathStack.pushPathByName('ShoppingCartSettlement', pageParam)
   }
 
   build() {
