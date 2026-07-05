@@ -533,8 +533,9 @@ struct OrderDetailsPage {
         .width('100%')
       }
       .width('100%')
-      .height('100%')
+      .layoutWeight(1)
       .backgroundColor($r('app.color.background_dim'))
+      .scrollBar(BarState.Off)
     }
   }
 
@@ -551,8 +552,7 @@ struct OrderDetailsPage {
           this.pageParam = ctx.pathInfo.param as OrderDetailsPageParam
         }
         this.fetchOrderDetail()
-      },
-      enableInnerContentTopSafeArea: false
+      }
     })
   }
 }

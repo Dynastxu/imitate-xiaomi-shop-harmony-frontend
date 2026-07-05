@@ -28,7 +28,7 @@ export class CategoryGoodsDataSource extends BaseDataSource<Goods> {
   protected logTag: string = 'CategoryGoodsDataSource'
 
   constructor(categoryId: number) {
-    super(categoryId < 0 ? null : `http://${HOST}/goods/getCategoryGoods?categoryId=${categoryId}`, () => {
+    super(categoryId < 0 ? null : `http://${HOST}/goods/getCategoryGoods?categoryId=${categoryId}`, false, () => {
       hilog.debug(DOMAIN.DATASOURCE, this.logTag, this.data[0]?.mainImage?.imagePath)
     })
   }
