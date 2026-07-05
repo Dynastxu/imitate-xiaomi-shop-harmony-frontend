@@ -80,7 +80,7 @@ export struct FeaturedRecommendationsComponent {
           .onClick(() => {
             hilog.info(DOMAIN.PAGE, "HomeMain", `点击精选商品: id=${item.goods.id}, name=${item.goods.name}`)
             if (item.id != null && item.id >= 0) {
-              this.navPathStack.pushPathByName("GoodsDetails", item.id)
+              this.navPathStack.pushPathByName("GoodsDetails", item.goods.id)
             }
           })
         },
@@ -90,5 +90,6 @@ export struct FeaturedRecommendationsComponent {
     .columnsTemplate("1fr 1fr")
     .columnsGap(10)
     .rowsGap(10)
+    .enableScrollInteraction(false)
   }
 }

@@ -1,4 +1,5 @@
 import { NavDestinationInner } from '../component/NavDestinationInner'
+import { FeaturedRecommendationsComponent } from '../component/FeaturedRecommendationsComponent'
 import { HOST } from '../config'
 import { GoodsImage, GoodsSpecification, OrderItem, ShoppingCart } from '../data/entity'
 import { addToShoppingCart, deleteShoppingCart, getShoppingCart, getSpecificationImage } from '../network/shopping'
@@ -83,13 +84,23 @@ export struct ShoppingCartContent {
 
   @Builder
   mainContent() {
-    Column() {
-      ForEach(this.shoppingCart, (item: ShoppingCart, index: number) => {
-        this.buildCartItem(item, index)
-      })
+    Scroll() {
+      Column() {
+        ForEach(this.shoppingCart, (item: ShoppingCart, index: number) => {
+          this.buildCartItem(item, index)
+        })
+        Blank().width(100)
+        Column() {
+          Text('精选推荐')
+          Blank().height(20)
+          FeaturedRecommendationsComponent()
+        }
+        .width('100%')
+      }
+      .width('100%')
+      .padding(10)
     }
     .width('100%')
-    .padding(10)
   }
 
   @Builder

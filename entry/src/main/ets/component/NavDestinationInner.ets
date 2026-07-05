@@ -9,8 +9,10 @@ export struct NavDestinationInner {
   @State topSafeArea: Length = $r('app.integer.safe_area_top')
   @State innerBackgroundColor: ResourceColor = Color.Transparent
   @Prop enableInnerContentTopSafeArea: boolean = true
+  @Prop enableInnerContentBottomSafeArea: boolean = true
   @Prop enableTopBarSafeArea: boolean = true
   @State private topBarHeight: Length = 0
+  @State private bottomBarHeight: Length = 0
   @Prop showMaskLayer: boolean = false
   onReady: Callback<NavDestinationContext> = () => {
   }
@@ -55,6 +57,9 @@ export struct NavDestinationInner {
             Blank().height(this.topBarHeight)
           }
           this.innerContent()
+          if (this.enableInnerContentBottomSafeArea) {
+            Blank().height(this.bottomBarHeight)
+          }
         }
         .width('100%')
         .height('100%')
@@ -69,7 +74,7 @@ export struct NavDestinationInner {
         }
         .position({ top: 0 })
         .width('100%')
-        .onSizeChange((_ov, nv) => {
+        .onAreaChange((_ov, nv) => {
           if (nv.height) {
             this.topBarHeight = nv.height
           }
@@ -79,8 +84,13 @@ export struct NavDestinationInner {
         Column() {
           this.bottomBar()
         }
-        .position({ bottom: 0 })
         .width('100%')
+        .position({ bottom: 0 })
+        .onAreaChange((_ov, nv) => {
+          if (nv.height) {
+            this.bottomBarHeight = nv.height
+          }
+        })
 
         if (this.showMaskLayer) {
           this.maskLayer()

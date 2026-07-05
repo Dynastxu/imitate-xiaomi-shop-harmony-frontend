@@ -1,4 +1,5 @@
 import { NavDestinationInner } from '../component/NavDestinationInner'
+import { FeaturedRecommendationsComponent } from '../component/FeaturedRecommendationsComponent'
 import { Order, OrderItem, OrderState } from '../data/entity'
 import { OrderDataSource } from '../data/OrderDataSource'
 import { HOST } from '../config'
@@ -207,7 +208,14 @@ struct OrdersPage {
             }
           }, (order: Order) => `${this.refreshKey}_${order.id}`)
 
-          Blank().height(20)
+          Blank().height(300)
+
+          Column() {
+            Text('商品推荐')
+            Blank().height(20)
+            FeaturedRecommendationsComponent()
+          }
+          .width('100%')
         }
         .width('100%')
       }
