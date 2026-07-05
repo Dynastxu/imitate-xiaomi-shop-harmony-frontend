@@ -5,7 +5,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
 import { LengthUnit } from '@kit.ArkUI'
 import { NavDestinationInner } from '../component/NavDestinationInner'
-import { addToShoppingCart } from '../network/shopping_cart'
+import { addToShoppingCart } from '../network/shopping'
 
 @Component
 struct GoodDetailsPage {

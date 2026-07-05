@@ -63,6 +63,35 @@ export interface OrderItem {
   quantity: number
 }
 
+export enum PaymentMethod {
+  Alipay = 'ALIPAY',
+  WechatPay = 'WECHAT_PAY',
+  DebitCard = 'DEBIT_CARD',
+  CreditCard = 'CREDIT_CARD',
+}
+
+export enum OrderState {
+  NotYetShipped = 'NOT_YET_SHIPPED',
+  InTransit = 'IN_TRANSIT',
+  Canceled = 'CANCELED',
+  Delivered = 'DELIVERED',
+  Received = 'RECEIVED',
+  WaitingForPayment = 'WAITING_FOR_PAYMENT',
+}
+
 export interface Order {
   id: number
+  goods: OrderItem[]
+  createdAt: string
+  isPaid: boolean
+  paymentMethod: string | null
+  paidAt: string | null
+  totalPrice: number | null
+  actualPayment: number | null
+  address: string
+  phone: string
+  state: string
+  finishedAt: string | null
+  customerRemark: string | null
+  merchantRemark: string | null
 }

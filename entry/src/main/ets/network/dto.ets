@@ -30,5 +30,6 @@ export interface AddOrderRequest {
   address: string
   recipient: string
   phone: string
+  remark: string
   orderItems: OrderItem[]
 }

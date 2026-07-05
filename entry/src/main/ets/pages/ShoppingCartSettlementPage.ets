@@ -1,10 +1,11 @@
-import { NavDestinationInner } from "../component/NavDestinationInner";
-import { GoodsImage, GoodsSpecification, OrderItem } from "../data/entity";
-import { HOST } from "../config";
-import { getSpecificationImage, submitOrder } from "../network/shopping_cart";
-import { showToast } from "../utils/ui";
-import { hilog } from "@kit.PerformanceAnalysisKit";
-import { DOMAIN } from "../common/constants/LogConstants";
+import { NavDestinationInner } from '../component/NavDestinationInner';
+import { GoodsImage, GoodsSpecification, OrderItem } from '../data/entity';
+import { HOST } from '../config';
+import { getSpecificationImage, submitOrder } from '../network/shopping';
+import { showToast } from '../utils/ui';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { DOMAIN } from '../common/constants/LogConstants';
+import { OrderDetailsPageParam } from './OrderDetailsPage';
 
 export interface ShoppingCartSettlementPageParam {
   orderItems?: OrderItem[],
@@ -349,16 +350,23 @@ struct ShoppingCartSettlementPage {
       this.address,
       this.recipient,
       this.phone,
+      this.remark,
       this.orderItems,
       (order) => {
         showToast('订单提交成功', this.getUIContext())
+        hilog.debug(DOMAIN.PAGE, 'ShoppingCartSettlement', `订单提交成功，订单ID: ${order.id}`)
         this.isSubmitting = false
-        
-        if (this.pageParam && this.pageParam.onPop) {
-          this.pageParam.onPop()
+
+        let pageParam: OrderDetailsPageParam = {
+          orderId: order.id,
+          onPop: () => {
+            this.navPathStack.pop()
+            if (this.pageParam && this.pageParam.onPop) {
+              this.pageParam.onPop()
+            }
+          }
         }
-        
-        this.navPathStack.pop()
+        this.navPathStack.pushPathByName('OrderDetails', pageParam)
       }
     )
   }

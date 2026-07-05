@@ -122,7 +122,7 @@ export function deleteShoppingCart(id: number, onFail = () => {}, onEnd = () => 
   })
 }
 
-export function submitOrder(address: string, recipient: string, phone: string, orderItems: OrderItem[],
+export function submitOrder(address: string, recipient: string, phone: string, remark: string, orderItems: OrderItem[],
   onSuccess: (order: Order) => void = () => {
   }) {
 
@@ -135,6 +135,7 @@ export function submitOrder(address: string, recipient: string, phone: string, o
     address,
     recipient,
     phone,
+    remark,
     orderItems
   }
   HttpUtils.sendHttpRequest({
@@ -144,11 +145,38 @@ export function submitOrder(address: string, recipient: string, phone: string, o
     data: json.stringify(requestBody),
     onResponse: (res) => {
       if (res.responseCode = http.ResponseCode.OK) {
-        let result: Order = res.result as Order
+        // hilog.debug(DOMAIN.NETWORK, 'shopping', `响应：${JSON.stringify(res.result)}`)
+        let result: Order = json.parse(res.result as string) as Order
         if (result) {
           onSuccess(result)
         }
       }
+    }
+  })
+}
+
+export function getOrderById(orderId: number, onSuccess: (order: Order) => void = () => {}, onFail: () => void = () => {}) {
+  HttpUtils.sendHttpRequest({
+    url: `${HOST}/order/${orderId}`,
+    needAuth: true,
+    onResponse: (res) => {
+      if (res.responseCode == http.ResponseCode.OK) {
+        // hilog.debug(DOMAIN.NETWORK, 'shopping', `响应：${JSON.stringify(res.result)}`)
+        let result: Order = json.parse(res.result as string) as Order
+        // hilog.debug(DOMAIN.NETWORK, 'shopping', `创建时间： ${result.createAt}`)
+        // let log: string = JSON.stringify(result)
+        // hilog.debug(DOMAIN.NETWORK, 'shopping', log)
+        if (result) {
+          onSuccess(result)
+        } else {
+          onFail()
+        }
+      } else {
+        onFail()
+      }
+    },
+    onError: () => {
+      onFail()
     }
   })
 }

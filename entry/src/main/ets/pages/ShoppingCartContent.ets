@@ -1,8 +1,7 @@
 import { NavDestinationInner } from '../component/NavDestinationInner'
 import { HOST } from '../config'
 import { GoodsImage, GoodsSpecification, OrderItem, ShoppingCart } from '../data/entity'
-import { addToShoppingCart, deleteShoppingCart, getShoppingCart, getSpecificationImage,
-  submitOrder } from '../network/shopping_cart'
+import { addToShoppingCart, deleteShoppingCart, getShoppingCart, getSpecificationImage } from '../network/shopping'
 import { showToast } from '../utils/ui'
 import { LoginPageParam } from './LoginPage'
 import { hilog } from '@kit.PerformanceAnalysisKit'
