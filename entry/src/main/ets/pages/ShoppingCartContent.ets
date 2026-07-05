@@ -7,6 +7,7 @@ import { showToast } from '../utils/ui'
 import { LoginPageParam } from './LoginPage'
 import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
+import { ShoppingCartSettlementPageParam } from './ShoppingCartSettlementPage'
 
 @Component
 export struct ShoppingCartContent {
@@ -299,9 +300,13 @@ export struct ShoppingCartContent {
       })
     })
 
-    submitOrder('address', 'rec', '+8612332112345', orderItems, () => {
-      hilog.debug(DOMAIN.PAGE, 'ShoppingCartContent', '成功下订单')
-    })
+    let pageParam: ShoppingCartSettlementPageParam = {
+      orderItems,
+      onPop: () => {
+        this.getShoppingCart()
+      }
+    }
+    this.navPathStack.pushPathByName('ShoppingCartSettlement', pageParam)
   }
 
   build() {

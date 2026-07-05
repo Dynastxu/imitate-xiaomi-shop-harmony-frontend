@@ -19,6 +19,11 @@
       "name": "Settings",
       "pageSourceFile": "src/main/ets/pages/SettingsPage.ets",
       "buildFunction": "SettingsPageBuilder"
+    },
+    {
+      "name": "ShoppingCartSettlement",
+      "pageSourceFile": "src/main/ets/pages/ShoppingCartSettlementPage.ets",
+      "buildFunction": "ShoppingCartSettlementPageBuilder"
     }
   ]
 }
