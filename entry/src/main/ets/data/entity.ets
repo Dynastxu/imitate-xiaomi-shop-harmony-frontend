@@ -10,6 +10,12 @@ export interface GoodsInfo {
   desc: string | Resource
 }
 
+export interface FeaturedRecommendations {
+  id: number
+  goods: Goods
+  introduction: string
+}
+
 export interface Category {
   id: number
   name: string

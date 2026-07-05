@@ -3,6 +3,7 @@ import { GoodsInfo } from "../data/entity"
 import hilog from "@ohos.hilog"
 import { FeaturedRecommendDataSource } from "../data/FeaturedRecommendDataSource"
 import { DOMAIN } from "../common/constants/LogConstants"
+import { FeaturedRecommendationsComponent } from "../component/FeaturedRecommendationsComponent"
 
 @Component
 export struct HomeMainPageContent {
@@ -163,7 +164,6 @@ export struct HomeMainPageContent {
       "image": $r("app.media.redmi_g24q")
     }
   ]
-  @State private FeaturedRecommendDataSource: FeaturedRecommendDataSource = new FeaturedRecommendDataSource()
   @Consume navPathStack: NavPathStack
   onAdBgChange?: (isDark: boolean) => void
   onScrolledUpSomeDistance ?: (isMoreThan: boolean) => void
@@ -544,66 +544,7 @@ export struct HomeMainPageContent {
   @Builder
   buildFeaturedRecommendations() {
     this.buildTitle("精选推荐", false)
-    WaterFlow() {
-      LazyForEach(this.FeaturedRecommendDataSource,
-        (item: GoodsInfo) => {
-          FlowItem() {
-            Column() {
-              Image(item.image)
-                .width("100%")
-                .objectFit(ImageFit.Auto)
-              Column() {
-                Text(item.name)
-                  .fontWeight(FontWeight.Medium)
-                Text(item.desc)
-                  .fontSize(11)
-                  .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  .fontColor($r("app.color.font_sub"))
-                Blank().height(10)
-                Row() {
-                  Text(`￥${item.price}`)
-                    .fontWeight(FontWeight.Medium)
-                  if (item.isStartingPrice) {
-                    Text("起")
-                      .fontSize(13)
-                      .fontWeight(FontWeight.Medium)
-                  }
-                  if (item.originalPrice) {
-                    Blank().width(2)
-                    Text(`￥${item.originalPrice}`)
-                      .fontSize(14)
-                      .fontColor($r("app.color.font_unimportant"))
-                      .decoration({
-                        type: TextDecorationType.LineThrough,
-                        color: $r("app.color.font_unimportant")
-                      })
-                  }
-                  Blank().layoutWeight(1)
-                }
-                .alignItems(VerticalAlign.Bottom)
-              }
-              .alignItems(HorizontalAlign.Start)
-              .backgroundColor("#f8f8f8")
-              .width("100%")
-              .padding(10)
-
-            }
-          }
-          .backgroundColor($r("app.color.background"))
-          .borderRadius(10)
-          .onClick(() => {
-            hilog.info(DOMAIN.PAGE, "HomeMain", `点击精选商品: id=${item.id}, name=${item.name}`)
-            if (item.id != null && item.id >= 0) {
-              this.navPathStack.pushPathByName("GoodsDetails", item.id)
-            }
-          })
-        },
-        (item: GoodsInfo) => item.uid
-      )
-    }
-    .columnsTemplate("1fr 1fr")
-    .columnsGap(10)
-    .rowsGap(10)
+    FeaturedRecommendationsComponent()
   }
 
   build() {
@@ -649,8 +590,8 @@ export struct HomeMainPageContent {
       .margin({ top: -this.adsOffset })
       .scrollBar(BarState.Off)
       .onReachEnd(() => {
-        this.FeaturedRecommendDataSource.loadMore()
-        hilog.info(DOMAIN.PAGE, "HomeMainPageContent", "loading content")
+        // this.FeaturedRecommendDataSource.loadMore()
+        // hilog.info(DOMAIN.PAGE, "HomeMainPageContent", "loading content")
       })
 
       // 固定搜索栏
