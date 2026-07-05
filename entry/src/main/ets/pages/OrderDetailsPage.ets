@@ -113,11 +113,6 @@ struct OrderDetailsPage {
     getOrderById(this.pageParam.orderId, (order: Order) => {
       hilog.info(DOMAIN.PAGE, 'OrderDetails', '获取订单详情成功')
 
-      // let log: string = JSON.stringify(order)
-      // hilog.debug(DOMAIN.NETWORK, 'shopping', log)
-
-      // hilog.debug(DOMAIN.NETWORK, 'OrderDetails', `创建时间： ${order.createAt}`)
-
       this.order = order
       if (order.goods && order.goods.length > 0) {
         this.itemSpecImages = new Array(order.goods.length).fill(null)
@@ -136,7 +131,7 @@ struct OrderDetailsPage {
   @Builder
   topBar() {
     Row() {
-      Image($r('app.media.chevron_left'))
+      Image($r('app.media.chevron_left_b'))
         .width(24)
         .height(24)
         .onClick(() => {

@@ -9,7 +9,8 @@ import { OrderDetailsPageParam } from './OrderDetailsPage';
 
 export interface ShoppingCartSettlementPageParam {
   orderItems?: OrderItem[],
-  onPop?: () => void
+  onPop?: () => void,
+  onSuccess?: () => void
 }
 
 @Component
@@ -297,6 +298,7 @@ struct ShoppingCartSettlementPage {
     .width('100%')
     .height('100%')
     .backgroundColor($r('app.color.background_dim'))
+    .scrollBar(BarState.Off)
   }
 
   @Builder
@@ -357,6 +359,10 @@ struct ShoppingCartSettlementPage {
         hilog.debug(DOMAIN.PAGE, 'ShoppingCartSettlement', `订单提交成功，订单ID: ${order.id}`)
         this.isSubmitting = false
 
+        if (this.pageParam && this.pageParam.onSuccess) {
+          this.pageParam.onSuccess()
+        }
+
         let pageParam: OrderDetailsPageParam = {
           orderId: order.id,
           onPop: () => {
@@ -371,6 +377,25 @@ struct ShoppingCartSettlementPage {
     )
   }
 
+  @Builder
+  topBar() {
+    Row() {
+      Image($r('app.media.chevron_left_b'))
+        .width(24)
+        .height(24)
+        .onClick(() => {
+          this.navPathStack.pop()
+          if (this.pageParam && this.pageParam.onPop) {
+            this.pageParam.onPop()
+          }
+        })
+      Blank()
+    }
+    .width('100%')
+    .height(44)
+    .padding({ left: 15, right: 15 })
+  }
+
   build() {
     NavDestinationInner({
       innerContent: () => {
@@ -378,6 +403,9 @@ struct ShoppingCartSettlementPage {
       },
       bottomBar: () => {
         this.bottomContent()
+      },
+      topBar: () => {
+        this.topBar()
       },
       onReady: (context) => {
         if (context.pathInfo.param) {
@@ -391,8 +419,7 @@ struct ShoppingCartSettlementPage {
           })
           this.calculateTotal()
         }
-      },
-      enableInnerContentTopSafeArea: false
+      }
     })
   }
 }

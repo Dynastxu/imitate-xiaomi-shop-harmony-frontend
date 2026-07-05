@@ -63,7 +63,7 @@ struct OrdersPage {
   @Builder
   topBar() {
     Row() {
-      Image($r('app.media.chevron_left'))
+      Image($r('app.media.chevron_left_b'))
         .width(24)
         .height(24)
         .onClick(() => {

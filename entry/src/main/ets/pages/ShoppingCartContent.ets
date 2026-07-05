@@ -303,6 +303,11 @@ export struct ShoppingCartContent {
       orderItems,
       onPop: () => {
         this.getShoppingCart()
+      },
+      onSuccess: () => {
+        this.selection.forEach(sc => {
+          deleteShoppingCart(sc.id)
+        })
       }
     }
     this.navPathStack.pushPathByName('ShoppingCartSettlement', pageParam)

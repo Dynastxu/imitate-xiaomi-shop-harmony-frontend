@@ -293,7 +293,7 @@ struct GoodDetailsPage {
     // 顶部栏
     Row() {
       // 返回按钮
-      Image($r('app.media.chevron_left'))
+      Image($r('app.media.chevron_left_w'))
         .backgroundColor('#44000000')
         .height(30)
         .borderRadius(10)
