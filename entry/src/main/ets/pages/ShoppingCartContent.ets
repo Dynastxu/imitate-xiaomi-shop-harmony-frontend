@@ -319,6 +319,9 @@ export struct ShoppingCartContent {
         this.selection.forEach(sc => {
           deleteShoppingCart(sc.id)
         })
+        this.selection = []
+        this.totalPrice = 0
+        this.getShoppingCart()
       }
     }
     this.navPathStack.pushPathByName('ShoppingCartSettlement', pageParam)
