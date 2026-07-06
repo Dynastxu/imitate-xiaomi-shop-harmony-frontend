@@ -14,6 +14,7 @@ struct Index {
 
   aboutToAppear() {
     AppStorage.setOrCreate('currentTabIndex', 0)
+    AppStorage.setOrCreate('shoppingCartRefreshTrigger', 0)
   }
 
   @Builder

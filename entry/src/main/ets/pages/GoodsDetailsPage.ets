@@ -129,6 +129,8 @@ struct GoodDetailsPage {
         $r('app.media.shopping_cart'),
         '购物车',
         () => {
+          const currentTrigger = AppStorage.get<number>('shoppingCartRefreshTrigger') ?? 0
+          AppStorage.set('shoppingCartRefreshTrigger', currentTrigger + 1)
           AppStorage.set('currentTabIndex', 3)
           this.navPathStack.pop()
         }

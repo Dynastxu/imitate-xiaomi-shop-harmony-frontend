@@ -13,6 +13,7 @@ import { ShoppingCartSettlementPageParam } from './ShoppingCartSettlementPage'
 export struct ShoppingCartContent {
   @Consume navPathStack: NavPathStack
   @Consume @Watch('onRefreshTriggerChange') shoppingCartRefreshTrigger: number
+  @StorageProp('shoppingCartRefreshTrigger') @Watch('onStorageRefreshTriggerChange') storageRefreshTrigger: number = 0
   @StorageProp('login_token') token: string = ''
   @StorageProp('username') username: string = ''
   @State @Watch('onShoppingCartChange') shoppingCart: ShoppingCart[] = []
@@ -26,6 +27,11 @@ export struct ShoppingCartContent {
   @State @Watch('checkInDeleting') inDeleting: number = 0
 
   aboutToAppear(): void {
+    this.getShoppingCart()
+  }
+
+  onStorageRefreshTriggerChange(): void {
+    hilog.debug(DOMAIN.PAGE, 'ShoppingCartContent', 'AppStorage触发页面更新')
     this.getShoppingCart()
   }
 
