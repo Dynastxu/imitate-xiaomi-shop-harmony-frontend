@@ -4,6 +4,7 @@ import { HOST } from '../config'
 import { CategoryDataSource, CategoryGoodsDataSource, CategoryRootDataSource } from '../data/CategoryDataSource'
 import { Category, Goods } from '../data/entity'
 import { minPrice } from '../utils/function'
+import { GoodsDetailsPageParam } from './GoodsDetailsPage'
 
 enum GoodsItemBuildType {
   List,
@@ -199,7 +200,10 @@ export struct CategoryContent {
     .padding(5)
     .backgroundColor('#f8f8f8')
     .onClick(() => {
-      this.navPathStack.pushPathByName('GoodsDetails', goods.id)
+      const pageParam: GoodsDetailsPageParam = {
+        goodsId: goods.id
+      }
+      this.navPathStack.pushPathByName('GoodsDetails', pageParam)
     })
   }
 

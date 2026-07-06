@@ -8,6 +8,7 @@ import { LoginPageParam } from './LoginPage'
 import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
 import { ShoppingCartSettlementPageParam } from './ShoppingCartSettlementPage'
+import { GoodsDetailsPageParam } from './GoodsDetailsPage'
 
 @Component
 export struct ShoppingCartContent {
@@ -230,7 +231,13 @@ export struct ShoppingCartContent {
     .borderRadius(10)
     .margin({ bottom: 10 })
     .onClick(() => {
-      this.navPathStack.pushPathByName('GoodsDetails', item.goods.id)
+      const pageParam: GoodsDetailsPageParam = {
+        goodsId: item.goods.id,
+        onPop: () => {
+          this.getShoppingCart()
+        }
+      }
+      this.navPathStack.pushPathByName('GoodsDetails', pageParam)
     })
   }
 

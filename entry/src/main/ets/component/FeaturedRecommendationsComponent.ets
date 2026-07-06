@@ -3,6 +3,7 @@ import { FeaturedRecommendDataSource } from "../data/FeaturedRecommendDataSource
 import { hilog } from "@kit.PerformanceAnalysisKit"
 import { DOMAIN } from "../common/constants/LogConstants"
 import { HOST } from "../local-config"
+import { GoodsDetailsPageParam } from "../pages/GoodsDetailsPage"
 
 @Component
 export struct FeaturedRecommendationsComponent {
@@ -80,7 +81,10 @@ export struct FeaturedRecommendationsComponent {
           .onClick(() => {
             hilog.info(DOMAIN.PAGE, "HomeMain", `点击精选商品: id=${item.goods.id}, name=${item.goods.name}`)
             if (item.id != null && item.id >= 0) {
-              this.navPathStack.pushPathByName("GoodsDetails", item.goods.id)
+              const pageParam: GoodsDetailsPageParam = {
+                goodsId: item.goods.id
+              }
+              this.navPathStack.pushPathByName("GoodsDetails", pageParam)
             }
           })
         },

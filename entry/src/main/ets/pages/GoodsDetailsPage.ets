@@ -8,6 +8,11 @@ import { addToShoppingCart } from '../network/shopping'
 import { HttpUtils } from '../utils/HttpUtils'
 import { http } from '@kit.NetworkKit'
 
+export interface GoodsDetailsPageParam {
+  goodsId?: number,
+  onPop?: () => void
+}
+
 @Component
 struct GoodDetailsPage {
   @Consume navPathStack: NavPathStack
@@ -16,6 +21,7 @@ struct GoodDetailsPage {
   @State selectedSpecifications: GoodsSpecification[] = []
   @State specificationImage: GoodsImage | null = null
   @State specificationImages: GoodsSpecificationImage[] | null = null
+  private onPopCallback?: () => void
 
   @Builder
   buildImages() {
@@ -301,6 +307,9 @@ struct GoodDetailsPage {
         .height(30)
         .borderRadius(10)
         .onClick(() => {
+          if (this.onPopCallback) {
+            this.onPopCallback()
+          }
           this.navPathStack.pop()
         })
       Blank().layoutWeight(1)
@@ -353,10 +362,16 @@ struct GoodDetailsPage {
       showMaskLayer: this.showAddToCartPanel,
       enableInnerContentTopSafeArea: false,
       onReady: (context: NavDestinationContext) => {
-        const goodsId = context.pathInfo.param as number
+        const pageParam = context.pathInfo.param as GoodsDetailsPageParam
+        if (!pageParam || !pageParam.goodsId) {
+          hilog.error(DOMAIN.PAGE, 'GoodsDetails', '商品ID为空')
+          return
+        }
+        
+        this.onPopCallback = pageParam.onPop
         // 获取商品数据
         HttpUtils.sendHttpRequest({
-          url: `http://${HOST}/goods?id=${goodsId}`,
+          url: `http://${HOST}/goods?id=${pageParam.goodsId}`,
           method: http.RequestMethod.GET,
           onResponse: (res) => {
             const responseStr = res.result as string

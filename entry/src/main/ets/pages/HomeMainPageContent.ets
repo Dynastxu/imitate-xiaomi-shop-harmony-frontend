@@ -1,9 +1,6 @@
 import { LengthUnit } from "@kit.ArkUI"
-import { GoodsInfo } from "../data/entity"
-import hilog from "@ohos.hilog"
-import { FeaturedRecommendDataSource } from "../data/FeaturedRecommendDataSource"
-import { DOMAIN } from "../common/constants/LogConstants"
 import { FeaturedRecommendationsComponent } from "../component/FeaturedRecommendationsComponent"
+import { GoodsDetailsPageParam } from "./GoodsDetailsPage"
 
 @Component
 export struct HomeMainPageContent {
@@ -491,9 +488,6 @@ export struct HomeMainPageContent {
                 .layoutWeight(1)
             }
             .padding(20)
-            .onClick(() => {
-              this.navPathStack.pushPathByName("GoodsDetails", null)
-            })
           })
         }
         .autoPlay(true)
