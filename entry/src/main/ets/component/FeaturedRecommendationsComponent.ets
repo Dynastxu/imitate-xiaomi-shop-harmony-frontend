@@ -91,5 +91,6 @@ export struct FeaturedRecommendationsComponent {
     .columnsGap(10)
     .rowsGap(10)
     .enableScrollInteraction(false)
+    .padding({bottom: 200})
   }
 }
