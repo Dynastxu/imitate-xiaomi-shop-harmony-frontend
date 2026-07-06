@@ -5,6 +5,10 @@ import { OrderDataSource } from '../data/OrderDataSource'
 import { HOST } from '../config'
 import { OrderDetailsPageParam } from './OrderDetailsPage'
 
+export interface OrdersPageParam {
+  filterKey?: string
+}
+
 interface FilterTabItem {
   key: string
   label: string
@@ -234,6 +238,12 @@ struct OrdersPage {
       },
       topBar: () => {
         this.topBar()
+      },
+      onReady: (context: NavDestinationContext) => {
+        const param = context.pathInfo.param as OrdersPageParam | null
+        if (param && param.filterKey) {
+          this.selectedFilter = param.filterKey
+        }
       }
     })
   }

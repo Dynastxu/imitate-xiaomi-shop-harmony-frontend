@@ -8,6 +8,8 @@ export struct NavDestinationInner {
   @BuilderParam maskLayer: () => void = this.defaultMaskLayer
   @State topSafeArea: Length = $r('app.integer.safe_area_top')
   @State innerBackgroundColor: ResourceColor = Color.Transparent
+  @State topBarBackgroundColor: ResourceColor = Color.Transparent
+  @State bottomBarBackgroundColor: ResourceColor = Color.Transparent
   @Prop enableInnerContentTopSafeArea: boolean = true
   @Prop enableInnerContentBottomSafeArea: boolean = true
   @Prop enableTopBarSafeArea: boolean = true
@@ -79,6 +81,7 @@ export struct NavDestinationInner {
             this.topBarHeight = nv.height
           }
         })
+        .backgroundColor(this.topBarBackgroundColor)
 
         // 底部栏
         Column() {
@@ -91,6 +94,7 @@ export struct NavDestinationInner {
             this.bottomBarHeight = nv.height
           }
         })
+        .background(this.bottomBarBackgroundColor)
 
         if (this.showMaskLayer) {
           this.maskLayer()
