@@ -180,6 +180,7 @@ export struct CategoryContent {
         .height(80)
         .objectFit(ImageFit.Cover)
         .borderRadius(8)
+        .alt($r('app.media.image_off_b'))
       Column() {
         // 名称
         Text(goods.name)

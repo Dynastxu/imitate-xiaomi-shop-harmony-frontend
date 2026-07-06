@@ -9,6 +9,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
 import { ShoppingCartSettlementPageParam } from './ShoppingCartSettlementPage'
 import { GoodsDetailsPageParam } from './GoodsDetailsPage'
+import { FeaturedRecommendDataSource } from '../data/FeaturedRecommendDataSource'
 
 @Component
 export struct ShoppingCartContent {
@@ -26,6 +27,7 @@ export struct ShoppingCartContent {
   @State editModeSelection: ShoppingCart[] = []
   @State isWaitingForLogin: boolean = false
   @State @Watch('checkInDeleting') inDeleting: number = 0
+  @State featuredDataSource: FeaturedRecommendDataSource = new FeaturedRecommendDataSource()
 
   aboutToAppear(): void {
     this.getShoppingCart()
@@ -100,7 +102,9 @@ export struct ShoppingCartContent {
         Column() {
           Text('精选推荐')
           Blank().height(20)
-          FeaturedRecommendationsComponent()
+          FeaturedRecommendationsComponent({
+            featuredDataSource: this.featuredDataSource
+          })
         }
         .width('100%')
       }
@@ -108,6 +112,9 @@ export struct ShoppingCartContent {
       .padding(10)
     }
     .width('100%')
+    .onReachEnd(() => {
+      this.featuredDataSource.loadMore()
+    })
   }
 
   @Builder

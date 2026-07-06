@@ -3,6 +3,7 @@ import { isBlank } from '../utils/function'
 import { OrderState } from '../data/entity'
 import { OrdersPageParam } from './OrdersPage'
 import { FeaturedRecommendationsComponent } from '../component/FeaturedRecommendationsComponent'
+import { FeaturedRecommendDataSource } from '../data/FeaturedRecommendDataSource'
 
 interface OrderQuickEntry {
   label: string
@@ -18,6 +19,7 @@ export struct ProfileContent {
   @StorageProp('username') username?: string = AppStorage.get('username')
   @StorageProp('login_token') token?: string = AppStorage.get('login_token')
   @State showTopBar: boolean = false
+  @State featuredDataSource: FeaturedRecommendDataSource = new FeaturedRecommendDataSource()
   private scrollOffset: number = 0
 
   private orderQuickEntries: OrderQuickEntry[] = [
@@ -153,7 +155,9 @@ export struct ProfileContent {
             .width('100%')
             .textAlign(TextAlign.Start)
           Blank().height(10)
-          FeaturedRecommendationsComponent()
+          FeaturedRecommendationsComponent({
+            featuredDataSource: this.featuredDataSource
+          })
         }
         .width('100%')
 
@@ -171,6 +175,9 @@ export struct ProfileContent {
     .onDidScroll((_xo, yo) => {
       this.scrollOffset += yo
       this.showTopBar = this.scrollOffset > 50
+    })
+    .onReachEnd(() => {
+      this.featuredDataSource.loadMore()
     })
   }
 

@@ -1,9 +1,10 @@
 import { LengthUnit } from "@kit.ArkUI"
 import { FeaturedRecommendationsComponent } from "../component/FeaturedRecommendationsComponent"
-import { GoodsDetailsPageParam } from "./GoodsDetailsPage"
+import { FeaturedRecommendDataSource } from "../data/FeaturedRecommendDataSource"
 
 @Component
 export struct HomeMainPageContent {
+  @State featuredDataSource: FeaturedRecommendDataSource = new FeaturedRecommendDataSource()
   // ad5 是手机端图片，其余非手机端
   @State ads: string[] | Resource[] = [
     $r("app.media.ad1"),
@@ -538,7 +539,9 @@ export struct HomeMainPageContent {
   @Builder
   buildFeaturedRecommendations() {
     this.buildTitle("精选推荐", false)
-    FeaturedRecommendationsComponent()
+    FeaturedRecommendationsComponent({
+      featuredDataSource: this.featuredDataSource
+    })
   }
 
   build() {
@@ -584,8 +587,7 @@ export struct HomeMainPageContent {
       .margin({ top: -this.adsOffset })
       .scrollBar(BarState.Off)
       .onReachEnd(() => {
-        // this.FeaturedRecommendDataSource.loadMore()
-        // hilog.info(DOMAIN.PAGE, "HomeMainPageContent", "loading content")
+        this.featuredDataSource.loadMore()
       })
 
       // 固定搜索栏

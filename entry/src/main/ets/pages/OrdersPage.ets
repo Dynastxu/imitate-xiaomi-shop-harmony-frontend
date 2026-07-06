@@ -4,6 +4,7 @@ import { Order, OrderItem, OrderState } from '../data/entity'
 import { OrderDataSource } from '../data/OrderDataSource'
 import { HOST } from '../config'
 import { OrderDetailsPageParam } from './OrderDetailsPage'
+import { FeaturedRecommendDataSource } from '../data/FeaturedRecommendDataSource'
 
 export interface OrdersPageParam {
   filterKey?: string
@@ -20,6 +21,8 @@ struct OrdersPage {
   @State @Watch('onFilterChange') private selectedFilter: string = 'ALL'
   @State private orderDataSource: OrderDataSource = new OrderDataSource(AppStorage.get('username') ?? '')
   @State private refreshKey: number = 0
+  @State featuredDataSource: FeaturedRecommendDataSource = new FeaturedRecommendDataSource()
+
 
   private filterTabItems: FilterTabItem[] = [
     { key: 'ALL', label: '全部' },
@@ -217,7 +220,9 @@ struct OrdersPage {
           Column() {
             Text('商品推荐')
             Blank().height(20)
-            FeaturedRecommendationsComponent()
+            FeaturedRecommendationsComponent({
+              featuredDataSource: this.featuredDataSource
+            })
           }
           .width('100%')
         }
@@ -225,6 +230,9 @@ struct OrdersPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .onReachEnd(() => {
+        this.featuredDataSource.loadMore()
+      })
     }
     .width('100%')
     .height('100%')
