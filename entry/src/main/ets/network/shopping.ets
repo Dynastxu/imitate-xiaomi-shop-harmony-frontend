@@ -1,7 +1,7 @@
 import { HOST } from '../config'
 import { GoodsImage, GoodsSpecification, GoodsSpecificationImage, Order, OrderItem, ShoppingCart } from '../data/entity'
 import { SOFParam } from '../utils/interface'
-import { getDataFromWithAuth, NetworkFailResult } from './utils'
+import { NetworkFailResult } from './utils'
 import { http } from '@kit.NetworkKit'
 import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
@@ -13,10 +13,38 @@ export function getShoppingCart(param: SOFParam<(value: ShoppingCart[]) => void,
   const token: string = AppStorage.get('login_token') ?? ''
   const username: string = AppStorage.get('username') ?? ''
   if (token != '' && username != '') {
-    getDataFromWithAuth<ShoppingCart[]>({
+    HttpUtils.sendHttpRequest({
       url: `http://${HOST}/shoppingCart?username=${username}`,
-      onSuccess: param.onSuccess,
-      onFail: param.onFail
+      method: http.RequestMethod.GET,
+      needAuth: true,
+      onResponse: (res) => {
+        const responseStr = res.result as string
+        if (responseStr == null || responseStr === '' || responseStr === 'null') {
+          hilog.info(DOMAIN.NETWORK, 'ShoppingCart', `获取购物车数据成功（空响应）`)
+          if (param.onSuccess) {
+            param.onSuccess([] as ShoppingCart[])
+          }
+        } else {
+          try {
+            const data = JSON.parse(responseStr) as ShoppingCart[]
+            hilog.info(DOMAIN.NETWORK, 'ShoppingCart', `获取购物车数据成功`)
+            if (param.onSuccess) {
+              param.onSuccess(data)
+            }
+          } catch (e) {
+            hilog.error(DOMAIN.NETWORK, 'ShoppingCart', `JSON 解析失败: ${String(e)}`)
+            if (param.onFail) {
+              param.onFail({ code: -200, msg: 'JSON parse error' })
+            }
+          }
+        }
+      },
+      onError: (err) => {
+        hilog.error(DOMAIN.NETWORK, 'ShoppingCart', `获取购物车数据失败: ${err.message}`)
+        if (param.onFail) {
+          param.onFail({ code: -1, msg: err.message })
+        }
+      }
     })
   }
 }
@@ -31,27 +59,45 @@ export interface GetSpecificationImageParam {
 export function getSpecificationImage(param: GetSpecificationImageParam) {
   hilog.info(DOMAIN.NETWORK, 'ShoppingCart', `获取规格图片，商品ID: ${param.goodsId}`)
   
-  http.createHttp().request(`http://${HOST}/goods/image/specification?goodsId=${param.goodsId}`, {
+  HttpUtils.sendHttpRequest({
+    url: `http://${HOST}/goods/image/specification?goodsId=${param.goodsId}`,
     method: http.RequestMethod.GET,
-    expectDataType: http.HttpDataType.OBJECT
-  }).then((data) => {
-    const specImages: GoodsSpecificationImage[] = data.result as GoodsSpecificationImage[]
-    hilog.info(DOMAIN.NETWORK, 'ShoppingCart', `获取规格图片成功，数量: ${specImages?.length || 0}`)
+    onResponse: (res) => {
+      const result = res.result
+      let specImages: GoodsSpecificationImage[] | null = null
+      
+      if (typeof result === 'string') {
+        try {
+          specImages = JSON.parse(result) as GoodsSpecificationImage[]
+        } catch (e) {
+          hilog.error(DOMAIN.NETWORK, 'ShoppingCart', `规格图片 JSON 解析失败: ${String(e)}`)
+          if (param.onFail) {
+            param.onFail(new Error('JSON parse error'))
+          }
+          return
+        }
+      } else {
+        specImages = result as GoodsSpecificationImage[]
+      }
+      
+      hilog.info(DOMAIN.NETWORK, 'ShoppingCart', `获取规格图片成功，数量: ${specImages?.length || 0}`)
 
-    if (specImages && specImages.length > 0) {
-      const matchedImage = matchSpecificationImage(specImages, param.specifications)
-      if (param.onSuccess) {
-        param.onSuccess(matchedImage)
+      if (specImages && specImages.length > 0) {
+        const matchedImage = matchSpecificationImage(specImages, param.specifications)
+        if (param.onSuccess) {
+          param.onSuccess(matchedImage)
+        }
+      } else {
+        if (param.onSuccess) {
+          param.onSuccess(null)
+        }
       }
-    } else {
-      if (param.onSuccess) {
-        param.onSuccess(null)
+    },
+    onError: (err) => {
+      hilog.error(DOMAIN.NETWORK, 'ShoppingCart', `获取规格图片失败: ${err.message}`)
+      if (param.onFail) {
+        param.onFail(err)
       }
-    }
-  }).catch((err: Error) => {
-    hilog.error(DOMAIN.NETWORK, 'ShoppingCart', `获取规格图片失败: ${err.message}`)
-    if (param.onFail) {
-      param.onFail(err)
     }
   })
 }
@@ -184,6 +230,9 @@ export function getOrderById(orderId: number, onSuccess: (order: Order) => void 
 function matchSpecificationImage(specImages: GoodsSpecificationImage[],
   specifications: GoodsSpecification[]): GoodsImage | null {
   for (const specImage of specImages) {
+    if (!specImage.specifications || specImage.specifications.length === 0) {
+      continue
+    }
     const isMatch = specifications.every(selectedSpec => {
       return specImage.specifications.some(spec =>
         spec.name === selectedSpec.name && spec.value === selectedSpec.value

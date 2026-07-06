@@ -1,11 +1,12 @@
 import { HOST } from '../config'
 import { Goods, GoodsImage, GoodsSpecification, GoodsSpecificationImage } from '../data/entity'
-import { getDataFrom } from '../network/utils'
 import { hilog } from '@kit.PerformanceAnalysisKit'
 import { DOMAIN } from '../common/constants/LogConstants'
 import { LengthUnit } from '@kit.ArkUI'
 import { NavDestinationInner } from '../component/NavDestinationInner'
 import { addToShoppingCart } from '../network/shopping'
+import { HttpUtils } from '../utils/HttpUtils'
+import { http } from '@kit.NetworkKit'
 
 @Component
 struct GoodDetailsPage {
@@ -352,44 +353,64 @@ struct GoodDetailsPage {
       onReady: (context: NavDestinationContext) => {
         const goodsId = context.pathInfo.param as number
         // 获取商品数据
-        getDataFrom<Goods>({
+        HttpUtils.sendHttpRequest({
           url: `http://${HOST}/goods?id=${goodsId}`,
-          onSuccess: (g: Goods) => {
-            if (g == null) {
+          method: http.RequestMethod.GET,
+          onResponse: (res) => {
+            const responseStr = res.result as string
+            if (responseStr == null || responseStr === '' || responseStr === 'null') {
               hilog.error(DOMAIN.PAGE, 'GoodsDetails', '获取的商品信息为空')
               return
             }
-            this.goods = g
-            if (g.specifications && g.specifications.length > 0) {
-              // 为每个规格种类选择第一个值作为默认选中
-              const specNames = this.getGoodsSpecificationsNames(g.specifications)
-              this.selectedSpecifications = []
-              specNames.forEach(name => {
-                const values = this.getGoodsSpecificationsValues(g.specifications!, name)
-                if (values.length > 0) {
-                  // 找到该规格种类的第一个规格项
-                  const firstSpec = g.specifications!.find(s => s.name === name && s.value === values[0])
-                  if (firstSpec) {
-                    this.selectedSpecifications.push(firstSpec)
+            try {
+              const g = JSON.parse(responseStr) as Goods
+              this.goods = g
+              if (g.specifications && g.specifications.length > 0) {
+                // 为每个规格种类选择第一个值作为默认选中
+                const specNames = this.getGoodsSpecificationsNames(g.specifications)
+                this.selectedSpecifications = []
+                specNames.forEach(name => {
+                  const values = this.getGoodsSpecificationsValues(g.specifications!, name)
+                  if (values.length > 0) {
+                    // 找到该规格种类的第一个规格项
+                    const firstSpec = g.specifications!.find(s => s.name === name && s.value === values[0])
+                    if (firstSpec) {
+                      this.selectedSpecifications.push(firstSpec)
+                    }
                   }
-                }
-              })
-              hilog.info(DOMAIN.PAGE, 'GoodsDetails', `初始化选中规格: ${JSON.stringify(this.selectedSpecifications)}`)
-              // 获取商品规格图片数据
-              getDataFrom<GoodsSpecificationImage[]>({
-                url: `http://${HOST}/goods/image/specification?goodsId=${g.id}`,
-                onSuccess: (v) => {
-                  hilog.info(DOMAIN.PAGE, 'GoodsDetails', `获取规格图片成功，数量: ${v?.length || 0}`)
-                  if (v && v.length > 0) {
-                    v.forEach((specImg, index) => {
-                      hilog.info(DOMAIN.PAGE, 'GoodsDetails', `规格图片[${index}]: 图片路径=${specImg.image?.imagePath}, 规格组合=${JSON.stringify(specImg.specifications)}`)
-                    })
+                })
+                hilog.info(DOMAIN.PAGE, 'GoodsDetails', `初始化选中规格: ${JSON.stringify(this.selectedSpecifications)}`)
+                // 获取商品规格图片数据
+                HttpUtils.sendHttpRequest({
+                  url: `http://${HOST}/goods/image/specification?goodsId=${g.id}`,
+                  method: http.RequestMethod.GET,
+                  onResponse: (specRes) => {
+                    const specResponseStr = specRes.result as string
+                    if (specResponseStr == null || specResponseStr === '' || specResponseStr === 'null') {
+                      hilog.info(DOMAIN.PAGE, 'GoodsDetails', '获取规格图片成功，数量: 0')
+                      this.specificationImages = null
+                      this.updateSpecificationImageBySelection()
+                      return
+                    }
+                    try {
+                      const v = JSON.parse(specResponseStr) as GoodsSpecificationImage[]
+                      hilog.info(DOMAIN.PAGE, 'GoodsDetails', `获取规格图片成功，数量: ${v?.length || 0}`)
+                      if (v && v.length > 0) {
+                        v.forEach((specImg, index) => {
+                          hilog.info(DOMAIN.PAGE, 'GoodsDetails', `规格图片[${index}]: 图片路径=${specImg.image?.imagePath}, 规格组合=${JSON.stringify(specImg.specifications)}`)
+                        })
+                      }
+                      this.specificationImages = v
+                      // 初始化时匹配第一张规格图片
+                      this.updateSpecificationImageBySelection()
+                    } catch (e) {
+                      hilog.error(DOMAIN.PAGE, 'GoodsDetails', `规格图片 JSON 解析失败: ${String(e)}`)
+                    }
                   }
-                  this.specificationImages = v
-                  // 初始化时匹配第一张规格图片
-                  this.updateSpecificationImageBySelection()
-                }
-              })
+                })
+              }
+            } catch (e) {
+              hilog.error(DOMAIN.PAGE, 'GoodsDetails', `商品信息 JSON 解析失败: ${String(e)}`)
             }
           }
         })
