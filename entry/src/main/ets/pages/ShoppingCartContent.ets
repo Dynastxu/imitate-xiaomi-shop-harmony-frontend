@@ -289,6 +289,7 @@ export struct ShoppingCartContent {
           Text('￥' + this.totalPrice.toFixed(2))
             .fontColor($r('app.color.theme'))
           Button('提交订单')
+            .opacity(this.selection.length > 0 ? 1 : 0.5)
             .backgroundColor($r('app.color.theme'))
             .onClick(() => {
               this.onSubmitOrderBtnPress()
@@ -425,6 +426,8 @@ export struct ShoppingCartContent {
         this.inDeleting --
       })
     })
+    this.selection = []
+    this.editModeSelection = []
   }
 
   private updateShoppingCartQuantities() {
